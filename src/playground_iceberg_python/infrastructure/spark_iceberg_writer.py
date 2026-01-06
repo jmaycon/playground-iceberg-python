@@ -54,8 +54,8 @@ class SparkIcebergWriter:
         """
         raise NotImplementedError("Merge-on-read is not enabled; copy-on-write upserts are provided.")
 
-    def fetch(self) -> list[dict[str, Any]]:
-        json_rows = self.spark.table(self.identifier).toJSON().collect()
+    def fetch(self, limit: int) -> list[dict[str, Any]]:
+        json_rows = self.spark.table(self.identifier).limit(limit).toJSON().collect()
         return [json.loads(row) for row in json_rows]
 
     def _dataframe_for(self, tickets: list[FlightTicket]) -> DataFrame:

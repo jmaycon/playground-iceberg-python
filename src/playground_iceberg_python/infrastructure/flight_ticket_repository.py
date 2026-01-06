@@ -24,8 +24,8 @@ class FlightTicketRepository:
     def upsert_copy_on_write(self, ticket: FlightTicket) -> None:
         self.writer.upsert_copy_on_write([ticket])
 
-    def fetch(self) -> list[dict]:
-        return self.writer.fetch()
+    def fetch(self, limit: int) -> list[dict]:
+        return self.writer.fetch(limit)
 
     def _ensure_table_exists(self) -> None:
         ddl = self.schema.iceberg_create_sql(self.identifier, self.properties.format_version)

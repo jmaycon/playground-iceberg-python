@@ -51,12 +51,12 @@ class FlightTicketSample:
         )
 
     @staticmethod
-    def random_sample() -> FlightTicket:
+    def random_sample(faker: Faker | None = None) -> FlightTicket:
         """
         Generate a random FlightTicket using Faker.
         Example: FlightTicketSample.random_sample()
         """
-        faker = Faker()
+        faker = faker or Faker()
         departure = FlightTicketSample._fake_departure_time(faker)
         arrival = FlightTicketSample._fake_arrival_time(faker, departure)
         flight_number = FlightTicketSample._fake_flight_number(faker)
