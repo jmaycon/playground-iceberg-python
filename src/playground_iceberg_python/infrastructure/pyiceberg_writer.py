@@ -22,6 +22,24 @@ class PyIcebergWriter:
         arrow_table = pa.Table.from_pylist([self._to_arrow_row(ticket)], schema=self.schema.arrow_schema())
         self.table.append(arrow_table)
 
+    def insert_many(self, tickets: list[FlightTicket]) -> None:
+        arrow_table = pa.Table.from_pylist([self._to_arrow_row(ticket) for ticket in tickets], schema=self.schema.arrow_schema())
+        self.table.append(arrow_table)
+
+    def merge_copy_on_write(self, ticket: FlightTicket) -> None:
+        """
+        Copy-on-write style merge.
+        PyIceberg (current version) does not implement MERGE/UPSERT, so this raises for clarity.
+        """
+        raise NotImplementedError("PyIceberg does not support MERGE/UPSERT operations yet (copy-on-write).")
+
+    def merge_merge_on_read(self, ticket: FlightTicket) -> None:
+        """
+        Merge-on-read style merge.
+        PyIceberg (current version) does not implement MERGE/UPSERT, so this raises for clarity.
+        """
+        raise NotImplementedError("PyIceberg does not support MERGE/UPSERT operations yet (merge-on-read).")
+
     def fetch(self) -> list[dict[str, Any]]:
         pa_table = self.table.scan().to_arrow()
         return pa_table.to_pylist()
