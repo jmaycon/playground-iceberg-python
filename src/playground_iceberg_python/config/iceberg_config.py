@@ -24,11 +24,14 @@ class IcebergConfig:
         self._create_namespace_if_absent(catalog)
 
         identifier = self.properties.iceberg_table_identifier.to_tuple()
-        table = catalog.load_table(identifier) if self._table_exists(catalog, identifier) else catalog.create_table(
-            identifier=identifier,
-            schema=FlightTicketSchema().schema,
-            properties={"format-version": str(self.properties.format_version)},
-        )
+        if self._table_exists(catalog, identifier):
+            table = catalog.load_table(identifier)
+        else:
+            table = catalog.create_table(
+                identifier=identifier,
+                schema=FlightTicketSchema().schema,
+                properties={"format-version": str(self.properties.format_version)},
+            )
         return table
 
     def _create_namespace_if_absent(self, catalog) -> None:

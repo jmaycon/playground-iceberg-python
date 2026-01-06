@@ -72,6 +72,7 @@ ProjectName/
 - Apply YAGNI: do not add defensive helpers or checks unless they are used (e.g., avoid unused resource guards).
 - Use conventional verbs: `create/load/get` instead of `ensure`/`bootstrap`; name methods after the pattern they implement.
 - Keep index/magic details inside helpers (e.g., table name extraction handled inside utils) instead of leaking `[-1]` to callers.
+- Keep control flow straightforward; avoid single-line `if/else` (ternary) expressions—prefer explicit multi-line blocks.
 - Helper names should be actions (e.g., `build_table_name_parts`) rather than nouny placeholders.
 - Avoid noun-like getters unless they expose a stored property; computed helpers should use action verbs (e.g., `normalize_identifier`, `extract_table_name`).
 - Static utility methods must include a brief docstring with a one-line summary and a single example of usage.
