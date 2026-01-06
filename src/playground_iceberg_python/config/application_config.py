@@ -4,6 +4,7 @@ from playground_iceberg_python.application.flight_ticket_service import (
 from playground_iceberg_python.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
+from playground_iceberg_python.config.iceberg_config import IcebergConfig
 from playground_iceberg_python.config.iceberg_config_properties import IcebergConfigProperties
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.config.trino_config import TrinoConfig
@@ -20,7 +21,8 @@ class ApplicationConfig:
         self.settings = self._load_settings()
 
     def flight_ticket_service(self) -> FlightTicketService:
-        repository = FlightTicketRepository(self.settings)
+        iceberg_config = IcebergConfig.initialize(self.settings)
+        repository = FlightTicketRepository(iceberg_config)
         trino_client = TrinoClient(self.settings.trino)
         return FlightTicketService(repository, trino_client)
 

@@ -12,7 +12,7 @@ class FlightTicketService:
         self.trino_client = trino_client
 
     def create_or_load_table(self):
-        return self.flight_ticket_repository.create_or_load_table()
+        return self.flight_ticket_repository.get_table()
 
     def sample_ticket(self) -> FlightTicket:
         return FlightTicketSample.sample()

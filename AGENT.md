@@ -34,9 +34,9 @@ ProjectName/
         flight_ticket_service.py
       infrastructure/
         __init__.py
-        iceberg_identifiers.py   # shared Iceberg helpers
         flight_ticket_repository.py
         flight_ticket_schema.py
+        trino_client.py
 
   resources/
     templates/
@@ -85,3 +85,4 @@ ProjectName/
 - BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
 - Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object.
 - Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).
+- Open new work on a dedicated branch; only rebase/merge when explicitly requested.
