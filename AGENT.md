@@ -20,8 +20,8 @@ ProjectName/
         __init__.py
         application_config.py
         dynaconf_settings_loader.py
-        iceberg_config.py
-        iceberg_config_properties.py
+        iceberg_table_manager.py
+        iceberg_properties.py
         s3_config.py
         trino_config.py
       logging.py

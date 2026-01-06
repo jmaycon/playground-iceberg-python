@@ -4,8 +4,8 @@ from playground_iceberg_python.application.flight_ticket_service import (
 from playground_iceberg_python.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
-from playground_iceberg_python.config.iceberg_config import IcebergConfig
-from playground_iceberg_python.config.iceberg_config_properties import IcebergConfigProperties
+from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
+from playground_iceberg_python.config.iceberg_properties import IcebergProperties
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.config.trino_config import TrinoConfig
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
@@ -20,17 +20,17 @@ class ApplicationConfig:
         self.settings = self._load_settings()
 
     def flight_ticket_service(self) -> FlightTicketService:
-        iceberg_config = IcebergConfig(properties=self.settings)
-        repository = FlightTicketRepository(iceberg_config)
+        iceberg_manager = IcebergTableManager(properties=self.settings)
+        repository = FlightTicketRepository(iceberg_manager)
         return FlightTicketService(repository)
 
-    def _load_settings(self) -> IcebergConfigProperties:
+    def _load_settings(self) -> IcebergProperties:
         dynaconf = DynaconfSettingsLoader.load()
         data = dynaconf.as_dict()
         iceberg_settings = data["ICEBERG"]
         s3_settings = data["S3"]
         trino_settings = data["TRINO"]
-        return IcebergConfigProperties.model_validate(
+        return IcebergProperties.model_validate(
             {
                 "catalog_name": iceberg_settings["catalog_name"],
                 "namespace": iceberg_settings["namespace"],

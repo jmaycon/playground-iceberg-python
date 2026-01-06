@@ -28,7 +28,7 @@ class TableIdentifier:
         return (self.namespace.value, self.table.value)
 
 
-class IcebergConfigProperties(BaseModel):
+class IcebergProperties(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     catalog_name: str
@@ -45,7 +45,7 @@ class IcebergConfigProperties(BaseModel):
     iceberg_table_identifier: TableIdentifier | None = None
 
     @model_validator(mode="after")
-    def _post_construct(self) -> "IcebergConfigProperties":
+    def _post_construct(self) -> "IcebergProperties":
         catalog_parameters = {
             "type": "sql",
             "uri": self.jdbc_uri,

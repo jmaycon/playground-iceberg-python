@@ -4,13 +4,13 @@ from pyiceberg.catalog import load_catalog
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.table import Table
 
-from playground_iceberg_python.config.iceberg_config_properties import IcebergConfigProperties
+from playground_iceberg_python.config.iceberg_properties import IcebergProperties
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 
 
 @dataclass
-class IcebergConfig:
-    properties: IcebergConfigProperties
+class IcebergTableManager:
+    properties: IcebergProperties
     table: Table = field(init=False)
 
     def __post_init__(self) -> None:
