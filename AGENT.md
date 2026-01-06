@@ -85,6 +85,7 @@ ProjectName/
 - Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`), and freeze `BaseModel` configs when practical.
 - BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
 - Avoid using `object.__setattr__` or `PrivateAttr` tricks to mutate frozen models; prefer validator-driven `model_copy(update=...)` or plain fields.
+- Do not set `model_config = ConfigDict(arbitrary_types_allowed=True)`; prefer supported/validated types or plain classes instead of opting out.
 - Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object. Keep control flow single-exit where practical—avoid multiple `return` statements within a function/method.
 - Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).
 - Open new work on a dedicated branch; only rebase/merge when explicitly requested.

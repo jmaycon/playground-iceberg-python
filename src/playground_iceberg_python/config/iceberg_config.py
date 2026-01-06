@@ -1,20 +1,24 @@
-from pydantic import BaseModel, ConfigDict, model_validator
 from pyiceberg.catalog import load_catalog
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.table import Table
+from dataclasses import dataclass, field
 
 from playground_iceberg_python.config.iceberg_config_properties import IcebergConfigProperties
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 
 
-class IcebergConfig(BaseModel):
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
+@dataclass
+class IcebergConfig:
     properties: IcebergConfigProperties
-    table: Table | None = None
+    table: Table | None = field(init=False)
 
-    @model_validator(mode="after")
-    def _post_construct(self) -> "IcebergConfig":
+    def __post_init__(self) -> None:
+        self.table = self._load_or_create()
+
+    def _load_catalog(self):
+        return load_catalog(self.properties.catalog_name, **self.properties.catalog_parameters)
+
+    def _load_or_create(self) -> Table:
         """
         Load the table when present; otherwise create it once (format-version from config).
         Note: PyIceberg cannot write format-version=3 yet (see https://github.com/apache/iceberg-python/issues/1551).
@@ -22,18 +26,13 @@ class IcebergConfig(BaseModel):
         catalog = self._load_catalog()
         self._create_namespace_if_absent(catalog)
         identifier = self.properties.iceberg_table_identifier.to_tuple()
-        if self._table_exists(catalog, identifier):
-            self.table = catalog.load_table(identifier)
-            return self
-        self.table = catalog.create_table(
+        table_exists = self._table_exists(catalog, identifier)
+        table = catalog.load_table(identifier) if table_exists else catalog.create_table(
             identifier=identifier,
             schema=FlightTicketSchema().schema,
             properties={"format-version": str(self.properties.format_version)},
         )
-        return self
-
-    def _load_catalog(self):
-        return load_catalog(self.properties.catalog_name, **self.properties.catalog_parameters)
+        return table
 
     def _create_namespace_if_absent(self, catalog) -> None:
         namespace = self.properties.catalog_namespace.to_tuple()
@@ -45,8 +44,9 @@ class IcebergConfig(BaseModel):
         catalog.create_namespace(namespace)
 
     def _table_exists(self, catalog, identifier: tuple[str, ...]) -> bool:
+        exists = True
         try:
             catalog.load_table(identifier)
-            return True
         except NoSuchTableError:
-            return False
+            exists = False
+        return exists
