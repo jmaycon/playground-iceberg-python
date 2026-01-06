@@ -8,13 +8,16 @@ class ApplicationRunner:
     def run(self) -> None:
         service = self.app_config.flight_ticket_service()
         ticket = service.sample_ticket()
-#        service.insert_ticket(ticket)
         updated_ticket = ticket.model_copy(update={"price": ticket.price + 10})
-        service..upsert_ticket(updated_ticket)
+        service.upsert_ticket(updated_ticket)
+        total_records = 10_000_000
+        batch_size = 100_000
+        service.populate_random(total=total_records, batch_size=batch_size)
         sample_rows = service.fetch_tickets(limit=5)
 
         print(f"Iceberg catalog '{self.app_config.settings.catalog_name}' ready against {self.app_config.settings.jdbc_uri}")
         print(f"Table ready: {self.app_config.settings.full_table_name}")
-        print("Inserted one sample ticket and applied an upsert.")
-        print("Sample rows fetched via PySpark Iceberg:")
+        print("Inserted one sample ticket, applied an upsert, then bulk-loaded random tickets.")
+        print(f"Bulk load size: {total_records} rows in batches of {batch_size}.")
+        print("Sample rows fetched via PySpark Iceberg (post-merge-on-read):")
         print(sample_rows)
