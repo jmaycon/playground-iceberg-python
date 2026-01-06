@@ -12,8 +12,10 @@ from pyiceberg.types import (
 )
 
 
-class FlightTicketSchema(BaseModel):
-    model_config = ConfigDict(frozen=True)
+class FlightTicketSchema:
+    
+    def __init__(self):
+        self.schema = self.build()
 
     def build(self) -> Schema:
         schema = Schema(
