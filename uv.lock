@@ -641,7 +641,7 @@ requires-dist = [
     { name = "psycopg2-binary", specifier = ">=2.9.0" },
     { name = "pyarrow", specifier = ">=15.0.0" },
     { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "pyspark", specifier = "==3.4.3" },
+    { name = "pyspark", specifier = "==3.5.1" },
     { name = "s3fs", specifier = ">=2024.6.0" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
     { name = "trino", specifier = ">=0.329.0" },
@@ -912,12 +912,12 @@ wheels = [
 
 [[package]]
 name = "pyspark"
-version = "3.4.3"
+version = "3.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "py4j" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6d/fe/3d8f6190536c4d3ed24540872c00f13ab9beb27b78dbae1703b5368838d4/pyspark-3.4.3.tar.gz", hash = "sha256:8d7025fa274830cb6c3bd592228be3d9345cb3b8b1e324018c2aa6e75f48a208", size = 311384003, upload-time = "2024-04-18T08:17:20.419Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/73/e5/c9eb78cc982dafb7b5834bc5c368fe596216c8b9f7c4b4ffa104c4d2ab8f/pyspark-3.5.1.tar.gz", hash = "sha256:dd6569e547365eadc4f887bf57f153e4d582a68c4b490de475d55b9981664910", size = 316955685, upload-time = "2024-02-26T02:41:49.644Z" }
 
 [[package]]
 name = "python-dateutil"

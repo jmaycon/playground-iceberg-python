@@ -8,7 +8,7 @@
 
     <properties>
         <iceberg.version>1.10.1</iceberg.version>
-        <spark.major>3.4</spark.major>
+        <spark.major>3.5</spark.major>
     </properties>
 
     <dependencies>
