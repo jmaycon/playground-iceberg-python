@@ -29,11 +29,12 @@ class ApplicationConfig:
     def _load_settings(self) -> IcebergConfigProperties:
         dynaconf = DynaconfSettingsLoader.load()
         data = dynaconf.as_dict()
-        catalog_name = data["CATALOG_NAME"]
-        namespace = data["NAMESPACE"]
-        table = data["TABLE"]
-        warehouse = data["WAREHOUSE"]
-        jdbc_uri = data["JDBC_URI"]
+        iceberg_settings = data["ICEBERG"]
+        catalog_name = iceberg_settings["catalog_name"]
+        namespace = iceberg_settings["namespace"]
+        table = iceberg_settings["table"]
+        warehouse = iceberg_settings["warehouse"]
+        jdbc_uri = iceberg_settings["jdbc_uri"]
         s3_settings = data["S3"]
         trino_settings = data["TRINO"]
         return IcebergConfigProperties(

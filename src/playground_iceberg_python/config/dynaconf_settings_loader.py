@@ -13,7 +13,6 @@ class DynaconfSettingsLoader:
             settings_files=settings_files,
             environments=False,
             envvar_prefix=None,
-            lowercase_read=False,
             load_dotenv=True,
             root_path=project_root,
         )

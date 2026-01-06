@@ -1,12 +1,31 @@
+from dataclasses import dataclass
+
 from pydantic import BaseModel, Field, model_validator
 
 from playground_iceberg_python.config.s3_config import S3Config
-from playground_iceberg_python.config.iceberg_table_identifier import (
-    CatalogNamespace,
-    CatalogTableName,
-    IcebergTableIdentifier,
-)
 from playground_iceberg_python.config.trino_config import TrinoConfig
+
+
+@dataclass(frozen=True)
+class CatalogNamespace:
+    value: str
+
+    def to_tuple(self) -> tuple[str, ...]:
+        return (self.value,)
+
+
+@dataclass(frozen=True)
+class CatalogTableName:
+    value: str
+
+
+@dataclass(frozen=True)
+class IcebergTableIdentifier:
+    namespace: CatalogNamespace
+    table: CatalogTableName
+
+    def to_tuple(self) -> tuple[str, str]:
+        return (self.namespace.value, self.table.value)
 
 
 class IcebergConfigProperties(BaseModel):
