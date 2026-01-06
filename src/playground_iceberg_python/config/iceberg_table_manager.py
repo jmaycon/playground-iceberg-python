@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from pyiceberg.catalog import load_catalog
+from pyiceberg.catalog import Catalog, load_catalog
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.table import Table
 
@@ -16,7 +16,7 @@ class IcebergTableManager:
     def __post_init__(self) -> None:
         self.table = self._load_or_create()
 
-    def _load_catalog(self) -> object:
+    def _load_catalog(self) -> Catalog:
         return load_catalog(self.properties.catalog_name, **self.properties.catalog_parameters)
 
     def _load_or_create(self) -> Table:
@@ -34,7 +34,7 @@ class IcebergTableManager:
             )
         return table
 
-    def _create_namespace_if_absent(self, catalog: object) -> None:
+    def _create_namespace_if_absent(self, catalog: Catalog) -> None:
         namespace = self.properties.catalog_namespace.to_tuple()
         if hasattr(catalog, "namespace_exists") and catalog.namespace_exists(namespace):
             return
@@ -46,7 +46,7 @@ class IcebergTableManager:
 
         catalog.create_namespace(namespace)
 
-    def _table_exists(self, catalog: object, identifier: tuple[str, ...]) -> bool:
+    def _table_exists(self, catalog: Catalog, identifier: tuple[str, ...]) -> bool:
         exists = True
         try:
             catalog.load_table(identifier)
