@@ -21,6 +21,9 @@ class SparkSessionFactory:
         jdbc_uri = self.properties.spark_jdbc_uri or self.properties.jdbc_uri
         builder = (
             SparkSession.builder.appName("playground-iceberg-python")
+            .config("spark.master", "local[*]")
+            .config("spark.ui.enabled", "false")
+            .config("spark.ui.showConsoleProgress", "false")
             .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
             .config(f"spark.sql.catalog.{catalog}", "org.apache.iceberg.spark.SparkCatalog")
             .config(f"spark.sql.catalog.{catalog}.catalog-impl", "org.apache.iceberg.jdbc.JdbcCatalog")
