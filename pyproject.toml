@@ -1,0 +1,17 @@
+[project]
+name = "playground-iceberg-python"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pyiceberg>=0.7.0",
+    "pydantic>=2.9.0",
+    "s3fs>=2024.6.0",
+    "sqlalchemy>=2.0.0",
+    "psycopg2-binary>=2.9.0",
+    "dynaconf>=3.2.0",
+    "faker>=24.0.0",
+    "pyarrow>=15.0.0",
+    "trino>=0.329.0",
+]

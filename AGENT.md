@@ -1,0 +1,87 @@
+# Project Layout Agent (reference)
+
+Use this file as an example for keeping uv-based Python projects in a Java-ish layout with clear resource separation.
+
+## Recommended Structure
+```
+ProjectName/
+  pyproject.toml
+  uv.lock
+  README.md
+  .gitignore
+  .python-version
+  .env.example
+
+  src/
+    project_name/
+      __init__.py
+      __main__.py
+      config/
+        __init__.py
+        application_config.py
+        dynaconf_settings_loader.py
+        iceberg_config_properties.py
+        iceberg_table_identifier.py
+        resource_paths.py
+        s3_config.py
+      logging.py
+      domain/
+        __init__.py
+        flight_ticket.py        # data model + composing types in one module
+        flight_ticket_sample.py # sample/random generators
+      application/
+        __init__.py
+        flight_ticket_service.py
+      infrastructure/
+        __init__.py
+        iceberg_identifiers.py   # shared Iceberg helpers
+        flight_ticket_repository.py
+        flight_ticket_schema.py
+
+  resources/
+    templates/
+    sql/
+    schemas/
+      avro/
+
+  tests/
+    __init__.py
+    unit/
+      test_*.py
+    integration/
+      test_*.py
+    resources/
+      fixtures/
+
+  scripts/
+    run_local.sh
+
+  docker/
+    Dockerfile
+    compose.yaml
+```
+
+## Notes
+- Keep application settings in `resources/application.(yaml|yml|properties)` and load via Dynaconf for Spring Boot-like ergonomics.
+- Place shared schemas under `resources/schemas` (e.g., Avro, JSON).
+- Prefer `python -m project_name` for entrypoints to mirror Java-style main classes.
+- Naming should stay readable (Coleman–Liau friendly): explicit, concise, avoid abbreviations like `kwargs`.
+- Schema/data models keep all composing types in a single module; services/repositories/adapters stay one class per module.
+- If a comment feels necessary just to explain a name, improve the name instead.
+- Avoid `from __future__ import annotations` unless explicitly required; rely on standard typing behavior for clarity.
+- Apply YAGNI: do not add defensive helpers or checks unless they are used (e.g., avoid unused resource guards).
+- Use conventional verbs: `create/load/get` instead of `ensure`/`bootstrap`; name methods after the pattern they implement (e.g., `create_or_load_table`).
+- Keep index/magic details inside helpers (e.g., table name extraction handled inside utils) instead of leaking `[-1]` to callers.
+- Helper names should be actions (e.g., `build_table_name_parts`) rather than nouny placeholders.
+- Avoid noun-like getters unless they expose a stored property; computed helpers should use action verbs (e.g., `normalize_identifier`, `extract_table_name`).
+- Static utility methods must include a brief docstring with a one-line summary and a single example of usage.
+- If a dependency can be initialized in a constructor, do it there (avoid lazy singletons unless required by design).
+- Do not hardcode configuration defaults in Python classes; rely on Dynaconf-loaded values from `resources/application.*`.
+- Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys).
+- When binding config objects, pass properties explicitly rather than splatting dicts (e.g., avoid `**settings`; set each field by name).
+- Pre-compute derived config structures (like catalog parameters) during construction instead of building them on-demand.
+- Prefer value objects over tuples for identifiers (e.g., use a small class with `to_tuple()` instead of returning raw tuples).
+- Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`).
+- BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
+- Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object.
+- Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).
