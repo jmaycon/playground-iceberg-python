@@ -16,7 +16,7 @@ class IcebergTableManager:
     def __post_init__(self) -> None:
         self.table = self._load_or_create()
 
-    def _load_catalog(self):
+    def _load_catalog(self) -> object:
         return load_catalog(self.properties.catalog_name, **self.properties.catalog_parameters)
 
     def _load_or_create(self) -> Table:
@@ -34,17 +34,19 @@ class IcebergTableManager:
             )
         return table
 
-    def _create_namespace_if_absent(self, catalog) -> None:
+    def _create_namespace_if_absent(self, catalog: object) -> None:
         namespace = self.properties.catalog_namespace.to_tuple()
-        existing = [
-            tuple(entry) if not isinstance(entry, tuple) else entry
-            for entry in catalog.list_namespaces()
-        ]
-        if namespace in existing:
+        if hasattr(catalog, "namespace_exists") and catalog.namespace_exists(namespace):
             return
+
+        existing = catalog.list_namespaces()
+        normalized = [tuple(entry) if not isinstance(entry, tuple) else entry for entry in existing]
+        if namespace in normalized:
+            return
+
         catalog.create_namespace(namespace)
 
-    def _table_exists(self, catalog, identifier: tuple[str, ...]) -> bool:
+    def _table_exists(self, catalog: object, identifier: tuple[str, ...]) -> bool:
         exists = True
         try:
             catalog.load_table(identifier)
