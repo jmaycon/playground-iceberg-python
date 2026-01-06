@@ -49,6 +49,10 @@ class SparkSessionFactory:
             .config("spark.executorEnv.AWS_SECRET_ACCESS_KEY", self.properties.s3.secret_key)
             .config("spark.driverEnv.AWS_ACCESS_KEY_ID", self.properties.s3.access_key)
             .config("spark.driverEnv.AWS_SECRET_ACCESS_KEY", self.properties.s3.secret_key)
+            .config(f"spark.sql.catalog.{catalog}.cache-enabled", "false")
+            .config(f"spark.sql.catalog.{catalog}.commit.retry.num-retries", "10")
+            .config(f"spark.sql.catalog.{catalog}.commit.retry.min-wait-ms", "200")
+            .config(f"spark.sql.catalog.{catalog}.commit.retry.max-wait-ms", "5000")
         )
         if spark_jars:
             builder = builder.config("spark.jars", spark_jars)

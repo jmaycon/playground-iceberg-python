@@ -21,7 +21,7 @@ class FlightTicketRepository:
         self.writer.insert_many(tickets)
 
     def upsert_copy_on_write(self, ticket: FlightTicket) -> None:
-        self.writer.upsert_copy_on_write([ticket])
+        self.writer.upsert_merge_on_read([ticket])
 
     def fetch(self, limit: int) -> list[dict]:
         return self.writer.fetch(limit)
@@ -32,5 +32,9 @@ class FlightTicketRepository:
         ddl = self.schema.iceberg_create_sql(self.identifier, self.properties.format_version)
         self.spark.sql(ddl)
         self.spark.sql(
-            f"ALTER TABLE {self.identifier} SET TBLPROPERTIES ('write.update.mode'='copy-on-write')"
+            f"ALTER TABLE {self.identifier} SET TBLPROPERTIES ("
+            f"'write.update.mode'='merge-on-read', "
+            f"'write.delete.mode'='merge-on-read', "
+            f"'write.merge.mode'='merge-on-read'"
+            f")"
         )

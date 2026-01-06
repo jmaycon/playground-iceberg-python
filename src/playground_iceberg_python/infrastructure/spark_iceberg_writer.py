@@ -25,8 +25,7 @@ class SparkIcebergWriter:
         dataframe = self._dataframe_for(list(tickets))
         dataframe.writeTo(self.identifier).append()
 
-    
-    def upsert_copy_on_write(self, tickets: Iterable[FlightTicket]) -> None:
+    def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
         staged = self._dataframe_for(list(tickets))
         staged.createOrReplaceTempView("staged_tickets")
 
@@ -66,14 +65,6 @@ class SparkIcebergWriter:
             )
             """
         )
-
-
-
-    def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
-        """
-        Merge-on-read is not demonstrated here; Spark Iceberg COW is used instead.
-        """
-        raise NotImplementedError("Merge-on-read is not enabled; copy-on-write upserts are provided.")
 
     def fetch(self, limit: int) -> list[dict[str, Any]]:
         json_rows = self.spark.table(self.identifier).limit(limit).toJSON().collect()
