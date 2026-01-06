@@ -12,6 +12,9 @@ from playground_iceberg_python.domain.flight_ticket import FlightTicket
 class PyIcebergWriter:
     table: Table
 
+    def __init__(self, table: Table):
+        self.table = table
+
     def insert(self, ticket: FlightTicket) -> None:
         arrow_table = pa.Table.from_pylist([self._to_arrow_row(ticket)], schema=self._arrow_schema())
         self.table.append(arrow_table)
