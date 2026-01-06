@@ -4,7 +4,7 @@ from pyiceberg.catalog import Catalog, load_catalog
 from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.table import Table
 
-from playground_iceberg_python.config.iceberg_properties import IcebergProperties
+from playground_iceberg_python.config.iceberg_properties import IcebergProperties, TableIdentifier
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 
 
@@ -23,12 +23,12 @@ class IcebergTableManager:
         catalog = self._load_catalog()
         self._create_namespace_if_absent(catalog)
 
-        identifier = self.properties.iceberg_table_identifier.to_tuple()
+        identifier = self.properties.iceberg_table_identifier
         if self._table_exists(catalog, identifier):
-            table = catalog.load_table(identifier)
+            table = catalog.load_table(identifier.to_tuple)
         else:
             table = catalog.create_table(
-                identifier=identifier,
+                identifier=identifier.to_tuple(),
                 schema=FlightTicketSchema().schema,
                 properties={"format-version": str(self.properties.format_version)},
             )
@@ -46,10 +46,10 @@ class IcebergTableManager:
 
         catalog.create_namespace(namespace)
 
-    def _table_exists(self, catalog: Catalog, identifier: tuple[str, ...]) -> bool:
+    def _table_exists(self, catalog: Catalog, identifier: TableIdentifier) -> bool:
         exists = True
         try:
-            catalog.load_table(identifier)
+            catalog.load_table(identifier.to_tuple)
         except NoSuchTableError:
             exists = False
         return exists
