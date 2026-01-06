@@ -29,6 +29,9 @@ class SparkIcebergWriter:
     def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
         staged = self._dataframe_for(list(tickets))
         staged = staged.dropDuplicates(["ticket_id"]) # Deduplicate within the batch
+       
+        self.spark.sql(f"SHOW TBLPROPERTIES {self.identifier}").show(truncate=False)
+
 
         view = f"staged_tickets_{uuid.uuid4().hex}"
         staged.createOrReplaceTempView(view)

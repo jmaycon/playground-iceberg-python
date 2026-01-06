@@ -128,7 +128,7 @@ class FlightTicketSample:
         Generate a ticket id in the TCK-12345 pattern.
         Example: FlightTicketSample._fake_ticket_id(Faker())
         """
-        return f"TCK-{faker.random_int(min=10000, max=99999)}"
+        return f"TCK-{faker.random_int(min=1, max=9999999)}"
 
     @staticmethod
     def _fake_airport(faker: Faker, options: tuple[str, ...]) -> str:
