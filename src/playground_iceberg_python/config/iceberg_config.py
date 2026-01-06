@@ -15,20 +15,25 @@ class IcebergConfig:
     @staticmethod
     def initialize(properties: IcebergConfigProperties) -> "IcebergConfig":
         """
-        Greenfield: create table if missing, otherwise load existing; always format-version=2.
+        Greenfield: load if present, otherwise create once (format-version=2).
         """
         schema = FlightTicketSchema().schema
         catalog = load_catalog(properties.catalog_name, **properties.catalog_parameters)
         namespace = properties.catalog_namespace.to_tuple()
         identifier = properties.iceberg_table_identifier.to_tuple()
 
-        try:
+        existing = {str(t).split(".")[-1] for t in catalog.list_tables(namespace)}
+        if properties.catalog_table_name.value in existing:
             table = catalog.load_table(identifier)
             return IcebergConfig(properties=properties, table=table)
+
+        try:
+            catalog.drop_table(identifier)
         except Exception:
-            table = catalog.create_table(
-                identifier=identifier,
-                schema=schema,
-                properties={"format-version": "2"},
-            )
-            return IcebergConfig(properties=properties, table=table)
+            pass
+        table = catalog.create_table(
+            identifier=identifier,
+            schema=schema,
+            properties={"format-version": "2"},
+        )
+        return IcebergConfig(properties=properties, table=table)
