@@ -49,6 +49,10 @@ class PyIcebergWriter:
 
     @staticmethod
     def _arrow_schema() -> pa.Schema:
+        """
+        Build the PyArrow schema that matches the Iceberg table.
+        Example: PyIcebergWriter._arrow_schema()
+        """
         baggage_struct = pa.struct(
             [
                 pa.field("weight_kg", pa.decimal128(5, 3), nullable=False),

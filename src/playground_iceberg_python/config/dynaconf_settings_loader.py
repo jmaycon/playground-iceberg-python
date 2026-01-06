@@ -6,6 +6,10 @@ from dynaconf import Dynaconf
 class DynaconfSettingsLoader:
     @staticmethod
     def load() -> Dynaconf:
+        """
+        Load Dynaconf settings from resources/application.yml.
+        Example: DynaconfSettingsLoader.load()
+        """
         project_root = Path(__file__).resolve().parents[3]
         resources_dir = project_root / "resources"
         settings_files = [str(resources_dir / "application.yml")]

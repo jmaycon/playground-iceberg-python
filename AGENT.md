@@ -20,10 +20,10 @@ ProjectName/
         __init__.py
         application_config.py
         dynaconf_settings_loader.py
+        iceberg_config.py
         iceberg_config_properties.py
-        iceberg_table_identifier.py
-        resource_paths.py
         s3_config.py
+        trino_config.py
       logging.py
       domain/
         __init__.py
@@ -70,18 +70,19 @@ ProjectName/
 - If a comment feels necessary just to explain a name, improve the name instead.
 - Avoid `from __future__ import annotations` unless explicitly required; rely on standard typing behavior for clarity.
 - Apply YAGNI: do not add defensive helpers or checks unless they are used (e.g., avoid unused resource guards).
-- Use conventional verbs: `create/load/get` instead of `ensure`/`bootstrap`; name methods after the pattern they implement (e.g., `create_or_load_table`).
+- Use conventional verbs: `create/load/get` instead of `ensure`/`bootstrap`; name methods after the pattern they implement.
 - Keep index/magic details inside helpers (e.g., table name extraction handled inside utils) instead of leaking `[-1]` to callers.
 - Helper names should be actions (e.g., `build_table_name_parts`) rather than nouny placeholders.
 - Avoid noun-like getters unless they expose a stored property; computed helpers should use action verbs (e.g., `normalize_identifier`, `extract_table_name`).
 - Static utility methods must include a brief docstring with a one-line summary and a single example of usage.
 - If a dependency can be initialized in a constructor, do it there (avoid lazy singletons unless required by design).
+- `@model_validator(mode="after")` methods should be named `_post_construct` for consistency.
 - Do not hardcode configuration defaults in Python classes; rely on Dynaconf-loaded values from `resources/application.*`.
-- Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys).
+- Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys or `dict.get` fallbacks).
 - When binding config objects, pass properties explicitly rather than splatting dicts (e.g., avoid `**settings`; set each field by name).
-- Pre-compute derived config structures (like catalog parameters) during construction instead of building them on-demand.
-- Prefer value objects over tuples for identifiers (e.g., use a small class with `to_tuple()` instead of returning raw tuples).
-- Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`).
+- Pre-compute derived config structures (like catalog parameters) during construction instead of building them on-demand and store them immutably.
+- Prefer value objects over tuples for identifiers (wrap in a class with `to_tuple()` instead of returning raw tuples to callers).
+- Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`), and freeze `BaseModel` configs when practical.
 - BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
 - Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object.
 - Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).

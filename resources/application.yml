@@ -4,6 +4,7 @@ iceberg:
   table: flight_tickets
   warehouse: s3://iceberg/warehouse
   jdbc_uri: postgresql://iceberg:iceberg@localhost:5432/iceberg
+  format_version: 2
 s3:
   endpoint: http://localhost:9000
   region: us-east-1

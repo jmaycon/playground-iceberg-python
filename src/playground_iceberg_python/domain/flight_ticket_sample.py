@@ -20,6 +20,10 @@ class FlightTicketSample:
 
     @staticmethod
     def sample() -> FlightTicket:
+        """
+        Build a deterministic FlightTicket example.
+        Example: FlightTicketSample.sample()
+        """
         departure = datetime(2024, 11, 5, 14, 30)
         arrival = datetime(2024, 11, 5, 18, 5)
         return FlightTicket(
@@ -84,38 +88,70 @@ class FlightTicketSample:
 
     @staticmethod
     def _fake_departure_time(faker: Faker) -> datetime:
+        """
+        Produce a rounded departure time in the near future.
+        Example: FlightTicketSample._fake_departure_time(Faker())
+        """
         base_departure = faker.date_time_between(start_date="+1d", end_date="+5d")
         return base_departure.replace(minute=0, second=0, microsecond=0)
 
     @staticmethod
     def _fake_arrival_time(faker: Faker, departure: datetime) -> datetime:
+        """
+        Produce an arrival time after the provided departure.
+        Example: FlightTicketSample._fake_arrival_time(Faker(), datetime.utcnow())
+        """
         duration_hours = faker.random_int(min=2, max=8)
         return departure + timedelta(hours=duration_hours, minutes=faker.random_int(min=0, max=55))
 
     @staticmethod
     def _fake_flight_number(faker: Faker) -> str:
+        """
+        Generate a fake flight number (e.g., AB123).
+        Example: FlightTicketSample._fake_flight_number(Faker())
+        """
         return f"{faker.random_uppercase_letter()}{faker.random_uppercase_letter()}{faker.random_int(min=100, max=999)}"
 
     @staticmethod
     def _fake_price(faker: Faker) -> Decimal:
+        """
+        Generate a price rounded to two decimals.
+        Example: FlightTicketSample._fake_price(Faker())
+        """
         return Decimal(str(faker.pyfloat(left_digits=3, right_digits=2, positive=True))).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )
 
     @staticmethod
     def _fake_ticket_id(faker: Faker) -> str:
+        """
+        Generate a ticket id in the TCK-12345 pattern.
+        Example: FlightTicketSample._fake_ticket_id(Faker())
+        """
         return f"TCK-{faker.random_int(min=10000, max=99999)}"
 
     @staticmethod
     def _fake_airport(faker: Faker, options: tuple[str, ...]) -> str:
+        """
+        Pick an airport code from provided options.
+        Example: FlightTicketSample._fake_airport(Faker(), (\"JFK\", \"SFO\"))
+        """
         return faker.random_element(elements=options)
 
     @staticmethod
     def _fake_seat(faker: Faker) -> str:
+        """
+        Generate a seat assignment like 14A.
+        Example: FlightTicketSample._fake_seat(Faker())
+        """
         return f"{faker.random_int(min=1, max=32)}{faker.random_element(elements=list('ABCDEF'))}"
 
     @staticmethod
     def _fake_baggage_weight(faker: Faker) -> Decimal:
+        """
+        Generate a baggage weight rounded to three decimals.
+        Example: FlightTicketSample._fake_baggage_weight(Faker())
+        """
         return Decimal(str(faker.pyfloat(left_digits=2, right_digits=3, positive=True))).quantize(
             Decimal("0.001"), rounding=ROUND_HALF_UP
         )
