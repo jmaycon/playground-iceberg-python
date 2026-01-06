@@ -179,6 +179,8 @@ class FlightTicketSchema(BaseModel):
         USING iceberg
         TBLPROPERTIES (
           'format-version'='{format_version}',
-          'write.update.mode'='copy-on-write'
+          'write.update.mode'='copy-on-write',
+          'write.delete.mode'='copy-on-write',
+          'write.merge.mode'='copy-on-write'
         )
         """
