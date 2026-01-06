@@ -1,5 +1,4 @@
 from pyspark.sql import SparkSession
-
 from playground_iceberg_python.config.iceberg_properties import IcebergProperties
 from playground_iceberg_python.domain.flight_ticket import FlightTicket
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
@@ -28,6 +27,8 @@ class FlightTicketRepository:
         return self.writer.fetch(limit)
 
     def _ensure_table_exists(self) -> None:
+        namespace_identifier = f"{self.properties.catalog_name}.{self.properties.namespace}"
+        self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
         ddl = self.schema.iceberg_create_sql(self.identifier, self.properties.format_version)
         self.spark.sql(ddl)
         self.spark.sql(

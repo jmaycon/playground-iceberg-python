@@ -25,28 +25,49 @@ class SparkIcebergWriter:
         dataframe = self._dataframe_for(list(tickets))
         dataframe.writeTo(self.identifier).append()
 
+    
     def upsert_copy_on_write(self, tickets: Iterable[FlightTicket]) -> None:
-        """
-        Perform an upsert (MERGE) using copy-on-write semantics.
-        """
         staged = self._dataframe_for(list(tickets))
         staged.createOrReplaceTempView("staged_tickets")
+
         self.spark.sql(
             f"""
             MERGE INTO {self.identifier} AS target
             USING staged_tickets AS source
             ON target.ticket_id = source.ticket_id
+
             WHEN MATCHED THEN UPDATE SET
-              target.ticket_uuid = source.ticket_uuid,
-              target.price = source.price,
-              target.flight = source.flight,
-              target.passenger = source.passenger,
-              target.seat = source.seat,
-              target.baggage = source.baggage,
-              target.meal_preference = source.meal_preference
-            WHEN NOT MATCHED THEN INSERT *
+            ticket_uuid     = source.ticket_uuid,
+            price           = source.price,
+            flight          = source.flight,
+            passenger       = source.passenger,
+            seat            = source.seat,
+            baggage         = source.baggage,
+            meal_preference = source.meal_preference
+
+            WHEN NOT MATCHED THEN INSERT (
+            ticket_uuid,
+            ticket_id,
+            price,
+            flight,
+            passenger,
+            seat,
+            baggage,
+            meal_preference
+            ) VALUES (
+            source.ticket_uuid,
+            source.ticket_id,
+            source.price,
+            source.flight,
+            source.passenger,
+            source.seat,
+            source.baggage,
+            source.meal_preference
+            )
             """
         )
+
+
 
     def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
         """
