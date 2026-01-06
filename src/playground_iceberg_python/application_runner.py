@@ -10,8 +10,8 @@ class ApplicationRunner:
         ticket = service.sample_ticket()
         updated_ticket = ticket.model_copy(update={"price": ticket.price + 10})
         service.upsert_ticket(updated_ticket)
-        total_records = 10_000_000
-        batch_size = 100_000
+        total_records = 10_000_000_000
+        batch_size = 10_000
         service.populate_random(total=total_records, batch_size=batch_size)
         sample_rows = service.fetch_tickets(limit=5)
 

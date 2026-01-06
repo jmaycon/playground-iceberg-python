@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any, Iterable
 import json
+import uuid
 
 from pyspark.sql import DataFrame, SparkSession
 
@@ -23,48 +24,55 @@ class SparkIcebergWriter:
 
     def insert_many(self, tickets: Iterable[FlightTicket]) -> None:
         dataframe = self._dataframe_for(list(tickets))
-        dataframe.writeTo(self.identifier).append()
+        self.upsert_merge_on_read(list(tickets))
 
     def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
         staged = self._dataframe_for(list(tickets))
-        staged.createOrReplaceTempView("staged_tickets")
+        staged = staged.dropDuplicates(["ticket_id"]) # Deduplicate within the batch
 
-        self.spark.sql(
-            f"""
-            MERGE INTO {self.identifier} AS target
-            USING staged_tickets AS source
-            ON target.ticket_id = source.ticket_id
+        view = f"staged_tickets_{uuid.uuid4().hex}"
+        staged.createOrReplaceTempView(view)
 
-            WHEN MATCHED THEN UPDATE SET
-            ticket_uuid     = source.ticket_uuid,
-            price           = source.price,
-            flight          = source.flight,
-            passenger       = source.passenger,
-            seat            = source.seat,
-            baggage         = source.baggage,
-            meal_preference = source.meal_preference
+        try:
+            self.spark.sql(
+                f"""
+                MERGE INTO {self.identifier} AS target
+                USING {view} AS source
+                ON target.ticket_id = source.ticket_id
 
-            WHEN NOT MATCHED THEN INSERT (
-            ticket_uuid,
-            ticket_id,
-            price,
-            flight,
-            passenger,
-            seat,
-            baggage,
-            meal_preference
-            ) VALUES (
-            source.ticket_uuid,
-            source.ticket_id,
-            source.price,
-            source.flight,
-            source.passenger,
-            source.seat,
-            source.baggage,
-            source.meal_preference
+                WHEN MATCHED THEN UPDATE SET
+                ticket_uuid     = source.ticket_uuid,
+                price           = source.price,
+                flight          = source.flight,
+                passenger       = source.passenger,
+                seat            = source.seat,
+                baggage         = source.baggage,
+                meal_preference = source.meal_preference
+
+                WHEN NOT MATCHED THEN INSERT (
+                ticket_uuid,
+                ticket_id,
+                price,
+                flight,
+                passenger,
+                seat,
+                baggage,
+                meal_preference
+                ) VALUES (
+                source.ticket_uuid,
+                source.ticket_id,
+                source.price,
+                source.flight,
+                source.passenger,
+                source.seat,
+                source.baggage,
+                source.meal_preference
+                )
+                """
             )
-            """
-        )
+        finally:
+            self.spark.catalog.dropTempView(view)
+
 
     def fetch(self, limit: int) -> list[dict[str, Any]]:
         json_rows = self.spark.table(self.identifier).limit(limit).toJSON().collect()

@@ -123,6 +123,7 @@ class FlightTicketSchema:
           meal_preference STRING
         )
         USING iceberg
+        PARTITIONED BY (bucket(32, ticket_id))
         TBLPROPERTIES (
           'format-version'='{format_version}',
           'write.update.mode'='merge-on-read',
