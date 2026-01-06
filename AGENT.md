@@ -84,6 +84,7 @@ ProjectName/
 - Prefer value objects over tuples for identifiers (wrap in a class with `to_tuple()` instead of returning raw tuples to callers).
 - Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`), and freeze `BaseModel` configs when practical.
 - BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
+- Avoid using `object.__setattr__` or `PrivateAttr` tricks to mutate frozen models; prefer validator-driven `model_copy(update=...)` or plain fields.
 - Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object.
 - Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).
 - Open new work on a dedicated branch; only rebase/merge when explicitly requested.
