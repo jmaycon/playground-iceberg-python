@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from playground_iceberg_python.config.s3_config import S3Config
-from playground_iceberg_python.config.trino_config import TrinoConfig
 
 
 @dataclass(frozen=True)
@@ -38,7 +37,6 @@ class IcebergProperties(BaseModel):
     jdbc_uri: str
     format_version: int
     s3: S3Config
-    trino: TrinoConfig
     catalog_parameters: dict[str, str] = Field(default_factory=dict)
     catalog_namespace: CatalogNamespace | None = None
     catalog_table_name: CatalogTableName | None = None

@@ -4,10 +4,9 @@ from playground_iceberg_python.application.flight_ticket_service import (
 from playground_iceberg_python.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
-from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
 from playground_iceberg_python.config.iceberg_properties import IcebergProperties
+from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
 from playground_iceberg_python.config.s3_config import S3Config
-from playground_iceberg_python.config.trino_config import TrinoConfig
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
 
 
@@ -29,7 +28,6 @@ class ApplicationConfig:
         data = dynaconf.as_dict()
         iceberg_settings = data["ICEBERG"]
         s3_settings = data["S3"]
-        trino_settings = data["TRINO"]
         return IcebergProperties.model_validate(
             {
                 "catalog_name": iceberg_settings["catalog_name"],
@@ -44,13 +42,6 @@ class ApplicationConfig:
                     "access_key": s3_settings["access_key"],
                     "secret_key": s3_settings["secret_key"],
                     "path_style": bool(s3_settings["path_style"]),
-                },
-                "trino": {
-                    "host": trino_settings["host"],
-                    "port": int(trino_settings["port"]),
-                    "user": trino_settings["user"],
-                    "catalog": trino_settings["catalog"],
-                    "schema": trino_settings["schema"],
                 },
             }
         )
