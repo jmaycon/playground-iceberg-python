@@ -11,7 +11,7 @@ from playground_iceberg_python.infrastructure.flight_ticket_schema import Flight
 @dataclass
 class IcebergTableManager:
     properties: IcebergProperties
-    schema: FlightTicketSchema = field(default_factory=FlightTicketSchema)
+    icebergSchema: FlightTicketSchema
     table: Table = field(init=False)
 
     def __post_init__(self) -> None:
@@ -42,7 +42,7 @@ class IcebergTableManager:
         except NoSuchTableError:
             table = catalog.create_table(
                 identifier=ident,
-                schema=self.schema.iceberg_schema(),
+                schema=self.icebergSchema.iceberg_schema(),
                 properties={"format-version": str(self.properties.format_version)},
             )
         return table

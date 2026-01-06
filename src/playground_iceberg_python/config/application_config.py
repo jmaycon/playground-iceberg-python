@@ -23,7 +23,7 @@ class ApplicationConfig:
         return FlightTicketSchema()
     
     def iceberg_table_manager(self) -> IcebergTableManager:
-        return IcebergTableManager(properties=self.settings, schema=self.flight_ticket_schema())
+        return IcebergTableManager(properties=self.settings, icebergSchema=self.flight_ticket_schema())
     
     def flight_ticket_repository(self) -> FlightTicketRepository:        
         return FlightTicketRepository(iceberg_manager=self.iceberg_table_manager())

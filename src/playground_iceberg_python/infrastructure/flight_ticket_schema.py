@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict
 from pyiceberg.schema import Schema
@@ -13,10 +14,23 @@ from pyiceberg.types import (
 )
 
 
-class FlightTicketSchema(BaseModel):
-    model_config = ConfigDict(frozen=True)
+@dataclass
+class FlightTicketSchema:
+    
+    icebergSchema: Schema
+    arrowSchema: pa.Schema
+
+    def __init__(self):
+        self.icebergSchema = self._iceberg_schema()
+        self.arrowSchema = self._arrow_schema()
 
     def iceberg_schema(self) -> Schema:
+        return self.icebergSchema
+
+    def arrow_schema(self) -> pa.Schema:
+        return self.arrowSchema
+
+    def _iceberg_schema(self) -> Schema:
         return Schema(
             NestedField(1, "ticket_uuid", UUIDType(), required=True),
             NestedField(2, "ticket_id", StringType(), required=True),
@@ -60,7 +74,7 @@ class FlightTicketSchema(BaseModel):
             NestedField(20, "meal_preference", StringType(), required=False),
         )
 
-    def arrow_schema(self) -> pa.Schema:
+    def _arrow_schema(self) -> pa.Schema:
         baggage_struct = pa.struct(
             [
                 pa.field("weight_kg", pa.decimal128(5, 3), nullable=False),
