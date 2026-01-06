@@ -42,7 +42,7 @@ class IcebergTableManager:
         except NoSuchTableError:
             table = catalog.create_table(
                 identifier=ident,
-                schema=self.schema.build(),
+                schema=self.schema.iceberg_schema(),
                 properties={"format-version": str(self.properties.format_version)},
             )
         return table

@@ -5,18 +5,21 @@ from typing import Any
 import pyarrow as pa
 from pyiceberg.table import Table
 
+from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 from playground_iceberg_python.domain.flight_ticket import FlightTicket
 
 
 @dataclass
 class PyIcebergWriter:
     table: Table
+    schema: FlightTicketSchema
 
-    def __init__(self, table: Table):
+    def __init__(self, table: Table, schema: FlightTicketSchema):
         self.table = table
+        self.schema = schema
 
     def insert(self, ticket: FlightTicket) -> None:
-        arrow_table = pa.Table.from_pylist([self._to_arrow_row(ticket)], schema=self._arrow_schema())
+        arrow_table = pa.Table.from_pylist([self._to_arrow_row(ticket)], schema=self.schema.arrow_schema())
         self.table.append(arrow_table)
 
     def fetch(self) -> list[dict[str, Any]]:
@@ -49,44 +52,3 @@ class PyIcebergWriter:
             "baggage": baggage,
             "meal_preference": ticket.meal_preference,
         }
-
-    @staticmethod
-    def _arrow_schema() -> pa.Schema:
-        """
-        Build the PyArrow schema that matches the Iceberg table.
-        Example: PyIcebergWriter._arrow_schema()
-        """
-        baggage_struct = pa.struct(
-            [
-                pa.field("weight_kg", pa.decimal128(5, 3), nullable=False),
-                pa.field("type", pa.string(), nullable=False),
-            ]
-        )
-        flight_struct = pa.struct(
-            [
-                pa.field("flight_number", pa.string(), nullable=False),
-                pa.field("departure_airport", pa.string(), nullable=False),
-                pa.field("arrival_airport", pa.string(), nullable=False),
-                pa.field("departure_time", pa.timestamp("ms"), nullable=False),
-                pa.field("arrival_time", pa.timestamp("ms"), nullable=False),
-            ]
-        )
-        passenger_struct = pa.struct(
-            [
-                pa.field("first_name", pa.string(), nullable=False),
-                pa.field("last_name", pa.string(), nullable=False),
-                pa.field("date_of_birth", pa.date32(), nullable=False),
-            ]
-        )
-        return pa.schema(
-            [
-                pa.field("ticket_uuid", pa.binary(16), nullable=False),
-                pa.field("ticket_id", pa.string(), nullable=False),
-                pa.field("price", pa.decimal128(10, 2), nullable=False),
-                pa.field("flight", flight_struct, nullable=False),
-                pa.field("passenger", passenger_struct, nullable=False),
-                pa.field("seat", pa.string(), nullable=False),
-                pa.field("baggage", pa.list_(pa.field("item", baggage_struct, nullable=False)), nullable=False),
-                pa.field("meal_preference", pa.string(), nullable=True),
-            ]
-        )

@@ -4,12 +4,14 @@ from playground_iceberg_python.infrastructure.flight_ticket_repository import (
     FlightTicketRepository,
 )
 from playground_iceberg_python.infrastructure.pyiceberg_writer import PyIcebergWriter
+from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 
 
 class FlightTicketService:
     def __init__(self, flight_ticket_repository: FlightTicketRepository):
         self.flight_ticket_repository = flight_ticket_repository
-        self.writer = PyIcebergWriter(self.flight_ticket_repository.get_table())
+        self.schema = FlightTicketSchema()
+        self.writer = PyIcebergWriter(self.flight_ticket_repository.get_table(), self.schema)
 
     def sample_ticket(self) -> FlightTicket:
         return FlightTicketSample.sample()
