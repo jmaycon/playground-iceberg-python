@@ -10,9 +10,9 @@ class DynaconfSettingsLoader:
         Load Dynaconf settings from resources/application.yml.
         Example: DynaconfSettingsLoader.load()
         """
-        project_root = Path(__file__).resolve().parents[3]
-        resources_dir = project_root / "resources"
-        settings_files = [str(resources_dir / "application.yml")]
+        config_dir = Path(__file__).resolve().parent
+        project_root = config_dir.parent.parent.parent
+        settings_files = [str(project_root / "resources" / "application.yml")]
         return Dynaconf(
             settings_files=settings_files,
             environments=False,

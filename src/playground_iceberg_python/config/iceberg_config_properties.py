@@ -20,7 +20,7 @@ class CatalogTableName:
 
 
 @dataclass(frozen=True)
-class IcebergTableIdentifier:
+class TableIdentifier:
     namespace: CatalogNamespace
     table: CatalogTableName
 
@@ -42,7 +42,7 @@ class IcebergConfigProperties(BaseModel):
     catalog_parameters: dict[str, str] = Field(default_factory=dict)
     _catalog_namespace: CatalogNamespace = PrivateAttr()
     _catalog_table_name: CatalogTableName = PrivateAttr()
-    _iceberg_table_identifier: IcebergTableIdentifier = PrivateAttr()
+    _table_identifier: TableIdentifier = PrivateAttr()
 
     @model_validator(mode="after")
     def _post_construct(self) -> "IcebergConfigProperties":
@@ -62,12 +62,12 @@ class IcebergConfigProperties(BaseModel):
         )
         catalog_namespace = CatalogNamespace(value=self.namespace)
         catalog_table_name = CatalogTableName(value=self.table)
-        iceberg_table_identifier = IcebergTableIdentifier(
+        table_identifier = TableIdentifier(
             namespace=catalog_namespace, table=catalog_table_name
         )
         object.__setattr__(self, "_catalog_namespace", catalog_namespace)
         object.__setattr__(self, "_catalog_table_name", catalog_table_name)
-        object.__setattr__(self, "_iceberg_table_identifier", iceberg_table_identifier)
+        object.__setattr__(self, "_table_identifier", table_identifier)
         return self
 
     @property
@@ -79,5 +79,5 @@ class IcebergConfigProperties(BaseModel):
         return self._catalog_table_name
 
     @property
-    def iceberg_table_identifier(self) -> IcebergTableIdentifier:
-        return self._iceberg_table_identifier
+    def iceberg_table_identifier(self) -> TableIdentifier:
+        return self._table_identifier

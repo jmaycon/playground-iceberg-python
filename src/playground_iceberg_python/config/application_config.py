@@ -20,7 +20,7 @@ class ApplicationConfig:
         self.settings = self._load_settings()
 
     def flight_ticket_service(self) -> FlightTicketService:
-        iceberg_config = IcebergConfig(self.settings)
+        iceberg_config = IcebergConfig(properties=self.settings)
         repository = FlightTicketRepository(iceberg_config)
         return FlightTicketService(repository)
 
