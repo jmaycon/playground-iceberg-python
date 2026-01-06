@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+.uv-cache
+
+# Spark/Iceberg runtime jars
+resources/jars/
+spark-deps/target/

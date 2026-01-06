@@ -1,14 +1,17 @@
+import os
 from playground_iceberg_python.application.flight_ticket_service import (
     FlightTicketService,
 )
 from playground_iceberg_python.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
+from pathlib import Path
+
 from playground_iceberg_python.config.iceberg_properties import IcebergProperties
-from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
+from playground_iceberg_python.infrastructure.spark_session_factory import SparkSessionFactory
 
 
 class ApplicationConfig:
@@ -18,19 +21,32 @@ class ApplicationConfig:
 
     def __init__(self):
         self.settings = self.iceberg_properties()
+        self._spark = None
 
     def flight_ticket_schema(self) -> FlightTicketSchema:
         return FlightTicketSchema()
-    
-    def iceberg_table_manager(self) -> IcebergTableManager:
-        return IcebergTableManager(properties=self.settings, icebergSchema=self.flight_ticket_schema())
-    
-    def flight_ticket_repository(self) -> FlightTicketRepository:        
-        return FlightTicketRepository(iceberg_manager=self.iceberg_table_manager())
 
-    def flight_ticket_service(self) -> FlightTicketService:        
+    def spark_session(self):
+        if self._spark is None:
+            project_root = Path(__file__).resolve().parents[3]
+            jars_dir = project_root / "resources" / "jars"
+            os.environ["AWS_REGION"] = self.settings.s3.region
+            os.environ["AWS_DEFAULT_REGION"] = self.settings.s3.region
+            os.environ["AWS_ACCESS_KEY_ID"] = self.settings.s3.access_key
+            os.environ["AWS_SECRET_ACCESS_KEY"] = self.settings.s3.secret_key
+            self._spark = SparkSessionFactory(properties=self.settings, jars_dir=jars_dir).build()
+        return self._spark
+
+    def flight_ticket_repository(self) -> FlightTicketRepository:
+        return FlightTicketRepository(
+            spark=self.spark_session(),
+            properties=self.settings,
+            schema=self.flight_ticket_schema(),
+        )
+
+    def flight_ticket_service(self) -> FlightTicketService:
         return FlightTicketService(flight_ticket_repository=self.flight_ticket_repository())
-    
+
     def properties(self) -> dict:
         dynaconf = DynaconfSettingsLoader.load()
         properties = dynaconf.as_dict()

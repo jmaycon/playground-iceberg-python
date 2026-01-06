@@ -1,9 +1,35 @@
-from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
+from pyspark.sql import SparkSession
+
+from playground_iceberg_python.config.iceberg_properties import IcebergProperties
+from playground_iceberg_python.domain.flight_ticket import FlightTicket
+from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
+from playground_iceberg_python.infrastructure.spark_iceberg_writer import SparkIcebergWriter
 
 
 class FlightTicketRepository:
-    def __init__(self, iceberg_manager: IcebergTableManager):
-        self.iceberg_manager = iceberg_manager
+    def __init__(self, spark: SparkSession, properties: IcebergProperties, schema: FlightTicketSchema):
+        self.spark = spark
+        self.properties = properties
+        self.schema = schema
+        self.identifier = f"{self.properties.catalog_name}.{self.properties.namespace}.{self.properties.table}"
+        self.writer = SparkIcebergWriter(spark=self.spark, properties=self.properties, schema=self.schema)
+        self._ensure_table_exists()
 
-    def get_table(self):
-        return self.iceberg_manager.table
+    def insert(self, ticket: FlightTicket) -> None:
+        self.writer.insert(ticket)
+
+    def insert_many(self, tickets: list[FlightTicket]) -> None:
+        self.writer.insert_many(tickets)
+
+    def upsert_copy_on_write(self, ticket: FlightTicket) -> None:
+        self.writer.upsert_copy_on_write([ticket])
+
+    def fetch(self) -> list[dict]:
+        return self.writer.fetch()
+
+    def _ensure_table_exists(self) -> None:
+        ddl = self.schema.iceberg_create_sql(self.identifier, self.properties.format_version)
+        self.spark.sql(ddl)
+        self.spark.sql(
+            f"ALTER TABLE {self.identifier} SET TBLPROPERTIES ('write.update.mode'='copy-on-write')"
+        )

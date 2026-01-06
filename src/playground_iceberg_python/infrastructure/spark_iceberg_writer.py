@@ -1,0 +1,90 @@
+from dataclasses import dataclass
+from typing import Any, Iterable
+import json
+
+from pyspark.sql import DataFrame, SparkSession
+
+from playground_iceberg_python.config.iceberg_properties import IcebergProperties
+from playground_iceberg_python.domain.flight_ticket import FlightTicket
+from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
+
+
+@dataclass
+class SparkIcebergWriter:
+    spark: SparkSession
+    properties: IcebergProperties
+    schema: FlightTicketSchema
+
+    def __post_init__(self) -> None:
+        self.identifier = f"{self.properties.catalog_name}.{self.properties.namespace}.{self.properties.table}"
+
+    def insert(self, ticket: FlightTicket) -> None:
+        self.insert_many([ticket])
+
+    def insert_many(self, tickets: Iterable[FlightTicket]) -> None:
+        dataframe = self._dataframe_for(list(tickets))
+        dataframe.writeTo(self.identifier).append()
+
+    def upsert_copy_on_write(self, tickets: Iterable[FlightTicket]) -> None:
+        """
+        Perform an upsert (MERGE) using copy-on-write semantics.
+        """
+        staged = self._dataframe_for(list(tickets))
+        staged.createOrReplaceTempView("staged_tickets")
+        self.spark.sql(
+            f"""
+            MERGE INTO {self.identifier} AS target
+            USING staged_tickets AS source
+            ON target.ticket_id = source.ticket_id
+            WHEN MATCHED THEN UPDATE SET
+              target.ticket_uuid = source.ticket_uuid,
+              target.price = source.price,
+              target.flight = source.flight,
+              target.passenger = source.passenger,
+              target.seat = source.seat,
+              target.baggage = source.baggage,
+              target.meal_preference = source.meal_preference
+            WHEN NOT MATCHED THEN INSERT *
+            """
+        )
+
+    def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:
+        """
+        Merge-on-read is not demonstrated here; Spark Iceberg COW is used instead.
+        """
+        raise NotImplementedError("Merge-on-read is not enabled; copy-on-write upserts are provided.")
+
+    def fetch(self) -> list[dict[str, Any]]:
+        json_rows = self.spark.table(self.identifier).toJSON().collect()
+        return [json.loads(row) for row in json_rows]
+
+    def _dataframe_for(self, tickets: list[FlightTicket]) -> DataFrame:
+        payload = [self._to_row(ticket) for ticket in tickets]
+        dataframe = self.spark.createDataFrame(payload, schema=self.schema.spark_schema())
+        return dataframe
+
+    def _to_row(self, ticket: FlightTicket) -> dict[str, Any]:
+        flight = ticket.flight
+        passenger = ticket.passenger
+        baggage = [{"weight_kg": b.weight_kg, "type": b.type} for b in ticket.baggage]
+        row = {
+            "ticket_uuid": ticket.ticket_uuid.bytes,
+            "ticket_id": ticket.ticket_id,
+            "price": ticket.price,
+            "flight": {
+                "flight_number": flight.flight_number,
+                "departure_airport": flight.departure_airport,
+                "arrival_airport": flight.arrival_airport,
+                "departure_time": flight.departure_time,
+                "arrival_time": flight.arrival_time,
+            },
+            "passenger": {
+                "first_name": passenger.first_name,
+                "last_name": passenger.last_name,
+                "date_of_birth": passenger.date_of_birth,
+            },
+            "seat": ticket.seat,
+            "baggage": baggage,
+            "meal_preference": ticket.meal_preference,
+        }
+        return row

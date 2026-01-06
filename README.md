@@ -1,8 +1,9 @@
-Playground that wires PyIceberg to the MinIO + Postgres catalog from `docker-compose.yml`, targeting Iceberg format version 2 with a Java-style Pydantic data model and Spring Boot-like configuration properties (Dynaconf + ApplicationConfig wiring). PyArrow handles I/O; PyIceberg creates/reads the table.
+Playground that wires PySpark + Iceberg to the MinIO + Postgres catalog from `docker-compose.yml`, targeting Iceberg format version 2 with a Java-style Pydantic data model and Spring Boot-like configuration properties (Dynaconf + ApplicationConfig wiring). PySpark drives copy-on-write MERGE upserts; Maven pulls the Iceberg Spark runtime jar.
 
 ## Run It
-- Start the backing services: `docker compose up -d`
-- Install deps with uv (Python 3.12+): `uv sync`
+- Start the backing services: `docker compose up -d` (resets Postgres + MinIO to match `application.yml` credentials).
+- Pull Iceberg Spark runtime jars: `mvn -f spark-deps/pom.xml dependency:copy-dependencies -DoutputDirectory=../resources/jars`
+- Install deps with uv (Python 3.12+): `UV_CACHE_DIR=.uv-cache uv sync`
 - Execute via module entrypoint: `PYTHONPATH=src uv run python -m playground_iceberg_python`
 
 ## Configuration
@@ -12,9 +13,9 @@ Playground that wires PyIceberg to the MinIO + Postgres catalog from `docker-com
 - Validators using `@model_validator(mode="after")` follow the `_post_construct` naming convention.
 
 ## What It Does
-- Connects to the JDBC catalog at `postgresql://iceberg:iceberg@localhost:5432/iceberg` and warehouse `s3://iceberg/warehouse` (MinIO at `http://localhost:9000`).
-- Builds the FlightTicket schema into an Iceberg table `playground.flight_tickets` with `format-version=2` (PyIceberg currently cannot write v3).
-- Inserts a sample record via PyArrow/PyIceberg and reads it back through PyIceberg scans.
+- Connects to the JDBC catalog at `postgresql://my-postgres-user:87654321@localhost:5432/iceberg_catalog` and warehouse `s3://analytics-warehouse` (MinIO at `http://localhost:9000`).
+- Creates/ensures the Iceberg table `airline_catalog.playground.flight_tickets` with `format-version=2` and `write.update.mode=copy-on-write`.
+- Inserts a sample record and performs a Spark Iceberg MERGE (copy-on-write upsert) before reading the rows back via Spark.
 
 ## Conventions
 - Schema/data models keep all composing classes together in a single module (e.g., `domain/flight_ticket.py`). Services, repositories, and adapters are one class per module.

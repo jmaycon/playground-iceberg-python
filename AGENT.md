@@ -20,7 +20,6 @@ ProjectName/
         __init__.py
         application_config.py
         dynaconf_settings_loader.py
-        iceberg_table_manager.py
         iceberg_properties.py
         s3_config.py
         trino_config.py
@@ -36,6 +35,8 @@ ProjectName/
         __init__.py
         flight_ticket_repository.py
         flight_ticket_schema.py
+        spark_iceberg_writer.py
+        spark_session_factory.py
         trino_client.py
 
   resources/
