@@ -1,3 +1,4 @@
+from pydantic import BaseModel, ConfigDict
 from pyiceberg.schema import Schema
 from pyiceberg.types import (
     DateType,
@@ -11,17 +12,11 @@ from pyiceberg.types import (
 )
 
 
-class FlightTicketSchema:
-    """
-    Provides the Iceberg schema for FlightTicket entities.
-    Example: FlightTicketSchema().schema
-    """
+class FlightTicketSchema(BaseModel):
+    model_config = ConfigDict(frozen=True)
 
-    def __init__(self):
-        self.schema = self._build()
-
-    def _build(self) -> Schema:
-        return Schema(
+    def build(self) -> Schema:
+        schema = Schema(
             NestedField(1, "ticket_uuid", UUIDType(), required=True),
             NestedField(2, "ticket_id", StringType(), required=True),
             NestedField(3, "price", DecimalType(10, 2), required=True),
@@ -51,11 +46,16 @@ class FlightTicketSchema:
             NestedField(
                 15,
                 "baggage",
-                ListType(16, StructType(
-                    NestedField(18, "weight_kg", DecimalType(5, 3), required=True),
-                    NestedField(19, "type", StringType(), required=True),
-                ), element_required=True),
+                ListType(
+                    16,
+                    StructType(
+                        NestedField(18, "weight_kg", DecimalType(5, 3), required=True),
+                        NestedField(19, "type", StringType(), required=True),
+                    ),
+                    element_required=True,
+                ),
                 required=True,
             ),
             NestedField(20, "meal_preference", StringType(), required=False),
         )
+        return schema
