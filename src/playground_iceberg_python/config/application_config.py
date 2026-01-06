@@ -8,6 +8,7 @@ from playground_iceberg_python.config.iceberg_properties import IcebergPropertie
 from playground_iceberg_python.config.iceberg_table_manager import IcebergTableManager
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
+from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
 
 
 class ApplicationConfig:
@@ -16,14 +17,26 @@ class ApplicationConfig:
     """
 
     def __init__(self):
-        self.settings = self._load_settings()
+        self.settings = self.iceberg_properties()
 
-    def flight_ticket_service(self) -> FlightTicketService:
-        iceberg_manager = IcebergTableManager(properties=self.settings)
-        repository = FlightTicketRepository(iceberg_manager)
-        return FlightTicketService(repository)
+    def flight_ticket_schema(self) -> FlightTicketSchema:
+        return FlightTicketSchema()
+    
+    def iceberg_table_manager(self) -> IcebergTableManager:
+        return IcebergTableManager(properties=self.settings, schema=self.flight_ticket_schema())
+    
+    def flight_ticket_repository(self) -> FlightTicketRepository:        
+        return FlightTicketRepository(iceberg_manager=self.iceberg_table_manager())
 
-    def _load_settings(self) -> IcebergProperties:
+    def flight_ticket_service(self) -> FlightTicketService:        
+        return FlightTicketService(flight_ticket_repository=self.flight_ticket_repository())
+    
+    def properties(self) -> dict:
+        dynaconf = DynaconfSettingsLoader.load()
+        properties = dynaconf.as_dict()
+        return properties
+
+    def iceberg_properties(self) -> IcebergProperties:
         dynaconf = DynaconfSettingsLoader.load()
         data = dynaconf.as_dict()
         iceberg_settings = data["ICEBERG"]

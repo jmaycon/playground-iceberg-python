@@ -1,9 +1,9 @@
 iceberg:
-  catalog_name: iceberg
+  catalog_name: airline_catalog
   namespace: playground
   table: flight_tickets
-  warehouse: s3://iceberg/warehouse
-  jdbc_uri: postgresql://iceberg:iceberg@localhost:5432/iceberg
+  warehouse: s3://analytics-warehouse
+  jdbc_uri: postgresql://my-postgres-user:87654321@localhost:5432/iceberg_catalog
   format_version: 2
 s3:
   endpoint: http://localhost:9000
