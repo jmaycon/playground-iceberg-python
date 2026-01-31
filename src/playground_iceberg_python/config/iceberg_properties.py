@@ -4,6 +4,9 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from playground_iceberg_python.config.s3_config import S3Config
+from playground_iceberg_python.infrastructure.iceberg.catalog.catalog_properties import (
+    CatalogProperties,
+)
 
 
 @dataclass(frozen=True)
@@ -39,6 +42,7 @@ class IcebergProperties(BaseModel):
     format_version: int
     s3: S3Config
     catalog_parameters: dict[str, str] = Field(default_factory=dict)
+    catalog_properties: CatalogProperties | None = None
     catalog_namespace: CatalogNamespace | None = None
     catalog_table_name: CatalogTableName | None = None
     iceberg_table_identifier: TableIdentifier | None = None
@@ -67,6 +71,12 @@ class IcebergProperties(BaseModel):
             "s3.secret-access-key": self.s3.secret_key,
             "s3.path-style-access": str(self.s3.path_style).lower(),
         }
+        catalog_properties = CatalogProperties(
+            name=self.catalog_name,
+            uri=spark_jdbc_uri,
+            warehouse=self.warehouse,
+            parameters=catalog_parameters,
+        )
         catalog_namespace = CatalogNamespace(value=self.namespace)
         catalog_table_name = CatalogTableName(value=self.table)
         table_identifier = TableIdentifier(namespace=catalog_namespace, table=catalog_table_name)
@@ -74,6 +84,7 @@ class IcebergProperties(BaseModel):
         return self.model_copy(
             update={
                 "catalog_parameters": catalog_parameters,
+                "catalog_properties": catalog_properties,
                 "catalog_namespace": catalog_namespace,
                 "catalog_table_name": catalog_table_name,
                 "iceberg_table_identifier": table_identifier,

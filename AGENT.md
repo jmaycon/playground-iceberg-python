@@ -78,6 +78,7 @@ ProjectName/
 - Avoid noun-like getters unless they expose a stored property; computed helpers should use action verbs (e.g., `normalize_identifier`, `extract_table_name`).
 - Static utility methods must include a brief docstring with a one-line summary and a single example of usage.
 - If a dependency can be initialized in a constructor, do it there (avoid lazy singletons unless required by design).
+- Each infrastructure module should define a `*Module` factory class and initialize all dependencies in its constructor to fail fast.
 - `@model_validator(mode="after")` methods should be named `_post_construct` for consistency.
 - Do not hardcode configuration defaults in Python classes; rely on Dynaconf-loaded values from `resources/application.*`.
 - Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys or `dict.get` fallbacks).
