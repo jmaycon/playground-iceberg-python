@@ -16,7 +16,6 @@ class TestCatalogProperties(unittest.TestCase):
                 "catalog_impl": "org.apache.iceberg.aws.glue.GlueCatalog",
                 "io_impl": "org.apache.iceberg.aws.s3.S3FileIO",
                 "glue_catalog_id": "000000000000",
-                "glue_region": "us-east-1",
                 "s3_endpoint": "http://localhost:9000",
                 "s3_path_style_access": True,
             }
@@ -31,7 +30,6 @@ class TestCatalogProperties(unittest.TestCase):
             "catalog_impl": "org.apache.iceberg.aws.glue.GlueCatalog",
             "io_impl": "org.apache.iceberg.aws.s3.S3FileIO",
             "glue_catalog_id": "000000000000",
-            "glue_region": "us-east-1",
             "s3_endpoint": "http://localhost:9000",
             "s3_path_style_access": True,
         }
@@ -42,7 +40,6 @@ class TestCatalogProperties(unittest.TestCase):
             "catalog_impl",
             "io_impl",
             "glue_catalog_id",
-            "glue_region",
             "s3_endpoint",
         ):
             with self.subTest(field=field):

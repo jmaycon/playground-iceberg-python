@@ -64,9 +64,6 @@ class SparkSessionFactory(BaseModel):
                 f"spark.sql.catalog.{catalog}.glue.catalog-id",
                 self.catalog.glue_catalog_id,
             )
-            .config(
-                f"spark.sql.catalog.{catalog}.glue.region", self.catalog.glue_region
-            )
         )
         return builder
 

@@ -13,9 +13,7 @@ from pyspark.sql.types import (
 
 
 @dataclass(frozen=True)
-class FlightTicketSchema:
-    
-
+class FlightTicketRepositorySchema:
     def arrow_schema(self) -> pa.Schema:
         baggage_struct = pa.struct(
             [
@@ -47,7 +45,11 @@ class FlightTicketSchema:
                 pa.field("flight", flight_struct, nullable=False),
                 pa.field("passenger", passenger_struct, nullable=False),
                 pa.field("seat", pa.string(), nullable=False),
-                pa.field("baggage", pa.list_(pa.field("item", baggage_struct, nullable=False)), nullable=False),
+                pa.field(
+                    "baggage",
+                    pa.list_(pa.field("item", baggage_struct, nullable=False)),
+                    nullable=False,
+                ),
                 pa.field("meal_preference", pa.string(), nullable=True),
             ]
         )
@@ -62,11 +64,21 @@ class FlightTicketSchema:
                     "flight",
                     SparkStructType(
                         [
-                            StructField("flight_number", SparkStringType(), nullable=False),
-                            StructField("departure_airport", SparkStringType(), nullable=False),
-                            StructField("arrival_airport", SparkStringType(), nullable=False),
-                            StructField("departure_time", SparkTimestampType(), nullable=False),
-                            StructField("arrival_time", SparkTimestampType(), nullable=False),
+                            StructField(
+                                "flight_number", SparkStringType(), nullable=False
+                            ),
+                            StructField(
+                                "departure_airport", SparkStringType(), nullable=False
+                            ),
+                            StructField(
+                                "arrival_airport", SparkStringType(), nullable=False
+                            ),
+                            StructField(
+                                "departure_time", SparkTimestampType(), nullable=False
+                            ),
+                            StructField(
+                                "arrival_time", SparkTimestampType(), nullable=False
+                            ),
                         ]
                     ),
                     nullable=False,
@@ -75,9 +87,13 @@ class FlightTicketSchema:
                     "passenger",
                     SparkStructType(
                         [
-                            StructField("first_name", SparkStringType(), nullable=False),
+                            StructField(
+                                "first_name", SparkStringType(), nullable=False
+                            ),
                             StructField("last_name", SparkStringType(), nullable=False),
-                            StructField("date_of_birth", SparkDateType(), nullable=False),
+                            StructField(
+                                "date_of_birth", SparkDateType(), nullable=False
+                            ),
                         ]
                     ),
                     nullable=False,
@@ -88,7 +104,9 @@ class FlightTicketSchema:
                     ArrayType(
                         SparkStructType(
                             [
-                                StructField("weight_kg", SparkDecimalType(5, 3), nullable=False),
+                                StructField(
+                                    "weight_kg", SparkDecimalType(5, 3), nullable=False
+                                ),
                                 StructField("type", SparkStringType(), nullable=False),
                             ]
                         ),

@@ -7,14 +7,16 @@ from pyspark.sql import DataFrame, SparkSession
 
 from app.config.iceberg_properties import IcebergProperties
 from app.domain.flight_ticket import FlightTicket
-from app.infrastructure.flight_ticket_schema import FlightTicketSchema
+from app.application.flight_tickets.flight_ticket_repository_schema import (
+    FlightTicketRepositorySchema,
+)
 
 
 @dataclass
 class SparkIcebergWriter:
     spark: SparkSession
     properties: IcebergProperties
-    schema: FlightTicketSchema
+    schema: FlightTicketRepositorySchema
 
     def __post_init__(self) -> None:
         self.identifier = f"{self.properties.catalog.name}.{self.properties.namespace}.{self.properties.table}"

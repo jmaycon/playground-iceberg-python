@@ -1,7 +1,9 @@
 from pyspark.sql import SparkSession
 from app.config.iceberg_properties import IcebergProperties
 from app.domain.flight_ticket import FlightTicket
-from app.infrastructure.flight_ticket_schema import FlightTicketSchema
+from app.application.flight_tickets.flight_ticket_repository_schema import (
+    FlightTicketRepositorySchema,
+)
 from app.infrastructure.spark_iceberg_writer import SparkIcebergWriter
 
 
@@ -10,7 +12,7 @@ class FlightTicketRepository:
         self,
         spark: SparkSession,
         properties: IcebergProperties,
-        schema: FlightTicketSchema,
+        schema: FlightTicketRepositorySchema,
     ):
         self.spark = spark
         self.properties = properties

@@ -14,7 +14,6 @@ class CatalogProperties(BaseModel):
     s3_endpoint: Private[NonEmptyStr]
     s3_path_style_access: Private[bool]
     glue_catalog_id: Private[NonEmptyStr]
-    glue_region: Private[NonEmptyStr]
 
     @model_validator(mode="after")
     def _post_construct(self) -> "CatalogProperties":

@@ -10,7 +10,6 @@ flight-tickets:
         catalog-impl: org.apache.iceberg.aws.glue.GlueCatalog
         io-impl: org.apache.iceberg.aws.s3.S3FileIO
         glue.catalog-id: 000000000000
-        glue.region: us-central-1
         s3.endpoint: http://localhost:9000
         s3.path-style-access: true
     enginee:

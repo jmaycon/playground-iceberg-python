@@ -9,7 +9,9 @@ from app.config.dynaconf_settings_loader import (
 )
 from app.config.iceberg_properties import IcebergProperties
 from app.infrastructure.flight_ticket_repository import FlightTicketRepository
-from app.infrastructure.flight_ticket_schema import FlightTicketSchema
+from app.application.flight_tickets.flight_ticket_repository_schema import (
+    FlightTicketRepositorySchema,
+)
 
 from app.infrastructure.aws.aws_credentials import AwsCredentials
 from app.infrastructure.iceberg.catalog_properties import (
@@ -33,8 +35,8 @@ class ApplicationConfig:
         self.aws_credentials = self.build_aws_credentials()
         self._spark = None
 
-    def flight_ticket_schema(self) -> FlightTicketSchema:
-        return FlightTicketSchema()
+    def flight_ticket_schema(self) -> FlightTicketRepositorySchema:
+        return FlightTicketRepositorySchema()
 
     def spark_session(self):
         if self._spark is None:
@@ -104,9 +106,6 @@ class ApplicationConfig:
                         ),
                         "glue_catalog_id": self._get_value(
                             catalog_properties_settings, "glue.catalog-id"
-                        ),
-                        "glue_region": self._get_value(
-                            catalog_properties_settings, "glue.region"
                         ),
                     }
                 ),
