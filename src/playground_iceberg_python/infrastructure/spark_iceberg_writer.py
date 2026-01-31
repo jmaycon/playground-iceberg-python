@@ -17,7 +17,9 @@ class SparkIcebergWriter:
     schema: FlightTicketSchema
 
     def __post_init__(self) -> None:
-        self.identifier = f"{self.properties.catalog_name}.{self.properties.namespace}.{self.properties.table}"
+        self.identifier = (
+            f"{self.properties.catalog.name}.{self.properties.namespace}.{self.properties.table}"
+        )
 
     def insert(self, ticket: FlightTicket) -> None:
         self.insert_many([ticket])

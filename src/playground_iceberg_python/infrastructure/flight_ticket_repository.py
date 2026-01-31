@@ -10,7 +10,9 @@ class FlightTicketRepository:
         self.spark = spark
         self.properties = properties
         self.schema = schema
-        self.identifier = f"{self.properties.catalog_name}.{self.properties.namespace}.{self.properties.table}"
+        self.identifier = (
+            f"{self.properties.catalog.name}.{self.properties.namespace}.{self.properties.table}"
+        )
         self.writer = SparkIcebergWriter(spark=self.spark, properties=self.properties, schema=self.schema)
         self._ensure_table_exists()
 
@@ -27,7 +29,7 @@ class FlightTicketRepository:
         return self.writer.fetch(limit)
 
     def _ensure_table_exists(self) -> None:
-        namespace_identifier = f"{self.properties.catalog_name}.{self.properties.namespace}"
+        namespace_identifier = f"{self.properties.catalog.name}.{self.properties.namespace}"
         self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
         ddl = self.schema.iceberg_create_sql(self.identifier, self.properties.format_version)
         self.spark.sql(ddl)

@@ -15,7 +15,9 @@ class ApplicationRunner:
         service.populate_random(total=total_records, batch_size=batch_size)
         sample_rows = service.fetch_tickets(limit=5)
 
-        print(f"Iceberg catalog '{self.app_config.settings.catalog_name}' ready against {self.app_config.settings.jdbc_uri}")
+        print(
+            f"Iceberg catalog '{self.app_config.settings.catalog.name}' ready against {self.app_config.settings.catalog.uri}"
+        )
         print(f"Table ready: {self.app_config.settings.full_table_name}")
         print("Inserted one sample ticket, applied an upsert, then bulk-loaded random tickets.")
         print(f"Bulk load size: {total_records} rows in batches of {batch_size}.")

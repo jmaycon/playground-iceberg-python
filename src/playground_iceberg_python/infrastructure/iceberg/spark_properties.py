@@ -1,28 +1,44 @@
-from pydantic import BaseModel, ConfigDict
+from pathlib import Path
 
-from playground_iceberg_python.config.iceberg_properties import IcebergProperties
-from playground_iceberg_python.config.s3_config import S3Config
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class SparkProperties(BaseModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
-    catalog_name: str
-    warehouse: str
-    jdbc_uri: str
-    spark_jdbc_uri: str | None
-    jdbc_user: str | None
-    jdbc_password: str | None
-    s3: S3Config
+    app_name: str
+    master: str
+    ui_enabled: bool
+    show_console_progress: bool
+    java_dependencies: Path
+    java_dependency_paths: tuple[str, ...] = Field(default_factory=tuple)
 
+    @model_validator(mode="before")
     @classmethod
-    def from_iceberg_properties(cls, properties: IcebergProperties) -> "SparkProperties":
-        return cls(
-            catalog_name=properties.catalog_name,
-            warehouse=properties.warehouse,
-            jdbc_uri=properties.jdbc_uri,
-            spark_jdbc_uri=properties.spark_jdbc_uri,
-            jdbc_user=properties.jdbc_user,
-            jdbc_password=properties.jdbc_password,
-            s3=properties.s3,
-        )
+    def _pre_construct(cls, data: object) -> object:
+        if isinstance(data, SparkProperties):
+            return data
+        if not isinstance(data, dict):
+            return data
+        java_dependencies = data.get("java_dependencies")
+        if java_dependencies is None:
+            return data
+        java_dependencies = Path(java_dependencies)
+        if not java_dependencies.exists():
+            message = f"Spark java_dependencies path not found: {java_dependencies}"
+            raise FileNotFoundError(message)
+        if not java_dependencies.is_dir():
+            message = f"Spark java_dependencies path is not a directory: {java_dependencies}"
+            raise FileNotFoundError(message)
+        jar_paths = tuple(str(path.resolve()) for path in java_dependencies.glob("*.jar"))
+        if not jar_paths:
+            message = f"No Spark/Iceberg jars found in {java_dependencies}"
+            raise FileNotFoundError(message)
+        data = dict(data)
+        data["java_dependencies"] = java_dependencies
+        data["java_dependency_paths"] = jar_paths
+        return data
+
+    @model_validator(mode="after")
+    def _post_construct(self) -> "SparkProperties":
+        return self

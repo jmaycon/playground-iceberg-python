@@ -7,13 +7,13 @@ Playground that wires PySpark + Iceberg to the MinIO + Postgres catalog from `do
 - Execute via module entrypoint: `PYTHONPATH=src uv run python -m playground_iceberg_python`
 
 ## Configuration
-- Settings live in `resources/application.yml` under `iceberg`, `s3`, and `trino` keys and are loaded via Dynaconf (https://github.com/dynaconf/dynaconf). Values are bound explicitly (no `**kwargs`/fallbacks) inside `ApplicationConfig`.
+- Settings live in `resources/application.yml` under `flight-tickets.iceberg`, `aws`, and `trino` keys and are loaded via Dynaconf (https://github.com/dynaconf/dynaconf). Spark settings are explicit (including `java_dependencies`), and values are bound explicitly (no `**kwargs`/fallbacks) inside `ApplicationConfig`.
 - Avro schema sits under `resources/schemas/avro/FlightTicket.schema.avsc`.
 - Sample payloads come from `FlightTicketSample` (deterministic `sample()` or Faker-backed `random_sample()`).
 - Validators using `@model_validator(mode="after")` follow the `_post_construct` naming convention.
 
 ## What It Does
-- Connects to the JDBC catalog at `postgresql://my-postgres-user:87654321@localhost:5432/iceberg_catalog` and warehouse `s3://analytics-warehouse` (MinIO at `http://localhost:9000`).
+- Connects to the JDBC catalog at `postgresql://localhost:5432/iceberg_catalog` and warehouse `s3://analytics-warehouse` (MinIO at `http://localhost:9000`).
 - Creates/ensures the Iceberg table `airline_catalog.playground.flight_tickets` with `format-version=2` and `write.update.mode=copy-on-write`.
 - Inserts a sample record and performs a Spark Iceberg MERGE (copy-on-write upsert) before reading the rows back via Spark.
 

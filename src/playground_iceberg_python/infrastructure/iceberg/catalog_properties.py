@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class CatalogProperties(BaseModel):
@@ -7,10 +7,27 @@ class CatalogProperties(BaseModel):
     name: str
     uri: str
     warehouse: str
-    parameters: dict[str, str] = Field(default_factory=dict)
+    catalog_impl: str
+    io_impl: str
+    s3_endpoint: str
+    s3_path_style_access: bool
+    jdbc_user: str
+    jdbc_password: str
 
-    def build_parameters(self) -> dict[str, str]:
-        parameters = dict(self.parameters)
-        parameters["uri"] = self.uri
-        parameters["warehouse"] = self.warehouse
-        return parameters
+    @model_validator(mode="after")
+    def _post_construct(self) -> "CatalogProperties":
+        if not self.uri:
+            raise ValueError("Iceberg catalog uri must be configured.")
+        if not self.warehouse:
+            raise ValueError("Iceberg catalog warehouse must be configured.")
+        if not self.catalog_impl:
+            raise ValueError("Iceberg catalog_impl must be configured.")
+        if not self.io_impl:
+            raise ValueError("Iceberg io_impl must be configured.")
+        if not self.s3_endpoint:
+            raise ValueError("Iceberg s3_endpoint must be configured.")
+        if not self.jdbc_user:
+            raise ValueError("Iceberg jdbc_user must be configured.")
+        if not self.jdbc_password:
+            raise ValueError("Iceberg jdbc_password must be configured.")
+        return self

@@ -1,16 +1,30 @@
-iceberg:
-  catalog_name: airline_catalog
-  namespace: playground
-  table: flight_tickets
-  warehouse: s3://analytics-warehouse
-  jdbc_uri: postgresql://my-postgres-user:87654321@localhost:5432/iceberg_catalog
-  format_version: 2
-s3:
-  endpoint: http://localhost:9000
+flight-tickets:
+  iceberg:
+    catalog:
+      name: airline_catalog
+      namespace: playground
+      table: flight_tickets
+      format_version: 2
+      uri: jdbc:postgresql://localhost:5432/iceberg_catalog
+      warehouse: s3://analytics-warehouse
+      properties:
+        catalog-impl: org.apache.iceberg.jdbc.JdbcCatalog
+        io-impl: org.apache.iceberg.aws.s3.S3FileIO
+        s3.endpoint: http://localhost:9000
+        s3.path-style-access: true
+        jdbc.user: my-postgres-user
+        jdbc.password: 87654321
+    enginee:
+      spark:
+        app_name: playground-iceberg-python
+        master: local[*]
+        ui_enabled: false
+        show_console_progress: false
+        java_dependencies: resources/jars
+aws:
   region: us-east-1
   access_key: admin
   secret_key: admin123
-  path_style: true
 trino:
   host: localhost
   port: 8080
