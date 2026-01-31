@@ -5,21 +5,21 @@ import uuid
 
 from pyspark.sql import DataFrame, SparkSession
 
-from app.config.iceberg_properties import IcebergProperties
+from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
 from app.domain.flight_ticket import FlightTicket
-from app.application.flight_tickets.flight_ticket_repository_schema import (
-    FlightTicketRepositorySchema,
+from app.application.flight_tickets.flight_ticket_schema import (
+    FlightTicketSchema,
 )
 
 
 @dataclass
 class SparkIcebergWriter:
     spark: SparkSession
-    properties: IcebergProperties
-    schema: FlightTicketRepositorySchema
+    properties: IcebergSettings
+    schema: FlightTicketSchema
 
     def __post_init__(self) -> None:
-        self.identifier = f"{self.properties.catalog.name}.{self.properties.namespace}.{self.properties.table}"
+        self.identifier = self.properties.full_table_name
 
     def insert(self, ticket: FlightTicket) -> None:
         self.insert_many([ticket])

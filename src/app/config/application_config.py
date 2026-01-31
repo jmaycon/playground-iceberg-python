@@ -7,11 +7,13 @@ from app.application.flight_ticket_service import (
 from app.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
-from app.config.iceberg_properties import IcebergProperties
-from app.infrastructure.flight_ticket_repository import FlightTicketRepository
-from app.application.flight_tickets.flight_ticket_repository_schema import (
-    FlightTicketRepositorySchema,
+from app.infrastructure.iceberg.catalog_namespace import CatalogNamespace
+from app.infrastructure.iceberg.catalog_table_name import CatalogTableName
+from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
+from app.application.flight_tickets.flight_ticket_repository import (
+    FlightTicketRepository,
 )
+from app.application.flight_tickets.flight_ticket_schema import FlightTicketSchema
 
 from app.infrastructure.aws.aws_credentials import AwsCredentials
 from app.infrastructure.iceberg.catalog_properties import (
@@ -26,17 +28,13 @@ from app.infrastructure.iceberg.spark_session_factory import (
 
 
 class ApplicationConfig:
-    """
-    Spring Boot-inspired assembly: Dynaconf properties -> config objects -> services.
-    """
-
     def __init__(self):
-        self.settings = self.iceberg_properties()
+        self.settings = self.iceberg_settings()
         self.aws_credentials = self.build_aws_credentials()
         self._spark = None
 
-    def flight_ticket_schema(self) -> FlightTicketRepositorySchema:
-        return FlightTicketRepositorySchema()
+    def flight_ticket_schema(self) -> FlightTicketSchema:
+        return FlightTicketSchema()
 
     def spark_session(self):
         if self._spark is None:
@@ -48,7 +46,6 @@ class ApplicationConfig:
             self._spark = SparkSessionFactory(
                 spark=self.settings.spark,
                 catalog=self.settings.catalog,
-                aws_credentials=credentials,
             ).create_session()
         return self._spark
 
@@ -69,7 +66,7 @@ class ApplicationConfig:
         properties = dynaconf.as_dict()
         return properties
 
-    def iceberg_properties(self) -> IcebergProperties:
+    def iceberg_settings(self) -> IcebergSettings:
         dynaconf = DynaconfSettingsLoader.load()
         data = dynaconf.as_dict()
         flight_tickets = self._get_section(
@@ -81,62 +78,28 @@ class ApplicationConfig:
         )
         iceberg_settings = self._get_value(flight_tickets, "iceberg")
         catalog_settings = self._get_value(iceberg_settings, "catalog")
-        catalog_properties_settings = self._get_value(catalog_settings, "properties")
         engine_settings = self._get_value(iceberg_settings, "enginee")
         spark_settings = self._get_value(engine_settings, "spark")
-        return IcebergProperties.model_validate(
+        return IcebergSettings.model_validate(
             {
                 "catalog": CatalogProperties.model_validate(
                     {
                         "name": self._get_value(catalog_settings, "name"),
-                        "warehouse": self._get_value(catalog_settings, "warehouse"),
-                        "catalog_impl": self._get_value(
-                            catalog_properties_settings, "catalog-impl"
-                        ),
-                        "io_impl": self._get_value(
-                            catalog_properties_settings, "io-impl"
-                        ),
-                        "s3_endpoint": self._get_value(
-                            catalog_properties_settings, "s3.endpoint"
-                        ),
-                        "s3_path_style_access": bool(
-                            self._get_value(
-                                catalog_properties_settings, "s3.path-style-access"
-                            )
-                        ),
-                        "glue_catalog_id": self._get_value(
-                            catalog_properties_settings, "glue.catalog-id"
-                        ),
                     }
                 ),
-                "namespace": self._get_value(catalog_settings, "namespace"),
-                "table": self._get_value(catalog_settings, "table"),
+                "namespace": CatalogNamespace(
+                    value=self._get_value(catalog_settings, "namespace")
+                ),
+                "table": CatalogTableName(
+                    value=self._get_value(catalog_settings, "table")
+                ),
                 "format_version": int(
                     self._get_value(catalog_settings, "format_version")
                 ),
                 "spark": SparkProperties.model_validate(
                     {
-                        "app_name": self._get_value(
-                            spark_settings,
-                            "app_name",
-                        ),
-                        "master": self._get_value(spark_settings, "master"),
-                        "ui_enabled": self._get_value(spark_settings, "ui_enabled"),
-                        "show_console_progress": self._get_value(
-                            spark_settings, "show_console_progress"
-                        ),
-                        "java_dependencies": self._get_value(
-                            spark_settings, "java_dependencies"
-                        ),
-                        "commit_retry_num_retries": int(
-                            self._get_value(spark_settings, "commit_retry_num_retries")
-                        ),
-                        "commit_retry_min_wait_ms": int(
-                            self._get_value(spark_settings, "commit_retry_min_wait_ms")
-                        ),
-                        "commit_retry_max_wait_ms": int(
-                            self._get_value(spark_settings, "commit_retry_max_wait_ms")
-                        ),
+                        "app_name": self._get_value(spark_settings, "app_name"),
+                        "config": self._get_value(spark_settings, "config"),
                     }
                 ),
             }

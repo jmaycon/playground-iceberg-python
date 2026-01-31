@@ -1,5 +1,6 @@
 import pyarrow as pa
 from dataclasses import dataclass
+
 from pyspark.sql.types import (
     ArrayType,
     BinaryType,
@@ -13,47 +14,7 @@ from pyspark.sql.types import (
 
 
 @dataclass(frozen=True)
-class FlightTicketRepositorySchema:
-    def arrow_schema(self) -> pa.Schema:
-        baggage_struct = pa.struct(
-            [
-                pa.field("weight_kg", pa.decimal128(5, 3), nullable=False),
-                pa.field("type", pa.string(), nullable=False),
-            ]
-        )
-        flight_struct = pa.struct(
-            [
-                pa.field("flight_number", pa.string(), nullable=False),
-                pa.field("departure_airport", pa.string(), nullable=False),
-                pa.field("arrival_airport", pa.string(), nullable=False),
-                pa.field("departure_time", pa.timestamp("ms"), nullable=False),
-                pa.field("arrival_time", pa.timestamp("ms"), nullable=False),
-            ]
-        )
-        passenger_struct = pa.struct(
-            [
-                pa.field("first_name", pa.string(), nullable=False),
-                pa.field("last_name", pa.string(), nullable=False),
-                pa.field("date_of_birth", pa.date32(), nullable=False),
-            ]
-        )
-        return pa.schema(
-            [
-                pa.field("ticket_uuid", pa.binary(16), nullable=False),
-                pa.field("ticket_id", pa.string(), nullable=False),
-                pa.field("price", pa.decimal128(10, 2), nullable=False),
-                pa.field("flight", flight_struct, nullable=False),
-                pa.field("passenger", passenger_struct, nullable=False),
-                pa.field("seat", pa.string(), nullable=False),
-                pa.field(
-                    "baggage",
-                    pa.list_(pa.field("item", baggage_struct, nullable=False)),
-                    nullable=False,
-                ),
-                pa.field("meal_preference", pa.string(), nullable=True),
-            ]
-        )
-
+class FlightTicketSchema:
     def spark_schema(self) -> SparkStructType:
         return SparkStructType(
             [

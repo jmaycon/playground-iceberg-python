@@ -5,30 +5,42 @@ flight-tickets:
       namespace: playground
       table: flight_tickets
       format_version: 2
-      warehouse: s3://analytics-warehouse
-      properties:
-        catalog-impl: org.apache.iceberg.aws.glue.GlueCatalog
-        io-impl: org.apache.iceberg.aws.s3.S3FileIO
-        glue.catalog-id: 000000000000
-        s3.endpoint: http://localhost:9000
-        s3.path-style-access: true
     enginee:
       spark:
         app_name: playground-iceberg-python
-        master: local[*]
-        ui_enabled: false
-        show_console_progress: false
-        java_dependencies: resources/jars
-        commit_retry_num_retries: 10
-        commit_retry_min_wait_ms: 200
-        commit_retry_max_wait_ms: 5000
+        config:
+          spark.master: local[*]
+          spark.ui.enabled: false
+          spark.ui.showConsoleProgress: false
+          spark.sql.extensions: org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+          spark.sql.catalog.airline_catalog: org.apache.iceberg.spark.SparkCatalog
+          spark.sql.catalog.airline_catalog.catalog-impl: org.apache.iceberg.aws.glue.GlueCatalog
+          spark.sql.catalog.airline_catalog.io-impl: org.apache.iceberg.aws.s3.S3FileIO
+          spark.sql.catalog.airline_catalog.warehouse: s3://analytics-warehouse
+          spark.sql.catalog.airline_catalog.s3.endpoint: ${S3_ENDPOINT:-http://localhost:9000}
+          spark.sql.catalog.airline_catalog.s3.path-style-access: true
+          spark.sql.catalog.airline_catalog.glue.catalog-id: 000000000000
+          spark.sql.catalog.airline_catalog.cache-enabled: false
+          spark.sql.catalog.airline_catalog.commit.retry.num-retries: 10
+          spark.sql.catalog.airline_catalog.commit.retry.min-wait-ms: 200
+          spark.sql.catalog.airline_catalog.commit.retry.max-wait-ms: 5000
+          spark.hadoop.fs.s3a.endpoint: ${S3_ENDPOINT:-http://localhost:9000}
+          spark.hadoop.fs.s3a.access.key: ${AWS_ACCESS_KEY_ID:-admin}
+          spark.hadoop.fs.s3a.secret.key: ${AWS_SECRET_ACCESS_KEY:-admin123}
+          spark.hadoop.fs.s3a.path.style.access: true
+          spark.executorEnv.AWS_REGION: ${AWS_REGION:-eu-central-1}
+          spark.driverEnv.AWS_REGION: ${AWS_REGION:-eu-central-1}
+          spark.executorEnv.AWS_DEFAULT_REGION: ${AWS_REGION:-eu-central-1}
+          spark.driverEnv.AWS_DEFAULT_REGION: ${AWS_REGION:-eu-central-1}
+          spark.executorEnv.AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-admin}
+          spark.executorEnv.AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-admin123}
+          spark.driverEnv.AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-admin}
+          spark.driverEnv.AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-admin123}
+          spark.jars: resources/jars/*
+          spark.driver.extraClassPath: resources/jars/*
+          spark.executor.extraClassPath: resources/jars/*
 aws:
-  region: us-east-1
-  access_key: admin
-  secret_key: admin123
-trino:
-  host: localhost
-  port: 8080
-  user: iceberg
-  catalog: iceberg
-  schema: playground
+  region: ${AWS_REGION:-eu-central-1}
+  access_key: ${AWS_ACCESS_KEY_ID:-admin}
+  secret_key: ${AWS_SECRET_ACCESS_KEY:-admin123}
+

@@ -20,6 +20,5 @@ class IcebergModule(BaseModel):
         engine = SparkSessionFactory(
             spark=self.spark,
             catalog=self.catalog,
-            aws_credentials=self.aws_credentials,
         )
         return self.model_copy(update={"engine": engine})

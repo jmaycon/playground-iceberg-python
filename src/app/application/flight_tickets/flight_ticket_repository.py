@@ -1,23 +1,25 @@
 from pyspark.sql import SparkSession
-from app.config.iceberg_properties import IcebergProperties
+from pyspark.sql import SparkSession
+
+from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
 from app.domain.flight_ticket import FlightTicket
-from app.application.flight_tickets.flight_ticket_repository_schema import (
-    FlightTicketRepositorySchema,
+from app.application.flight_tickets.flight_ticket_schema import (
+    FlightTicketSchema,
 )
-from app.infrastructure.spark_iceberg_writer import SparkIcebergWriter
+from app.application.flight_tickets.spark_iceberg_writer import SparkIcebergWriter
 
 
 class FlightTicketRepository:
     def __init__(
         self,
         spark: SparkSession,
-        properties: IcebergProperties,
-        schema: FlightTicketRepositorySchema,
+        properties: IcebergSettings,
+        schema: FlightTicketSchema,
     ):
         self.spark = spark
         self.properties = properties
         self.schema = schema
-        self.identifier = f"{self.properties.catalog.name}.{self.properties.namespace}.{self.properties.table}"
+        self.identifier = self.properties.full_table_name
         self.writer = SparkIcebergWriter(
             spark=self.spark, properties=self.properties, schema=self.schema
         )
@@ -37,7 +39,7 @@ class FlightTicketRepository:
 
     def _ensure_table_exists(self) -> None:
         namespace_identifier = (
-            f"{self.properties.catalog.name}.{self.properties.namespace}"
+            f"{self.properties.catalog.name}.{self.properties.namespace.value}"
         )
         self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
         ddl = self.schema.iceberg_create_sql(

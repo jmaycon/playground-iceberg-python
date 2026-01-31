@@ -1,5 +1,13 @@
-from app.application.flight_tickets.flight_ticket_repository_schema import (
-    FlightTicketRepositorySchema,
+from app.application.flight_tickets.flight_ticket_schema import (
+    FlightTicketSchema,
 )
+from app.application.flight_tickets.flight_ticket_repository import (
+    FlightTicketRepository,
+)
+from app.application.flight_tickets.spark_iceberg_writer import SparkIcebergWriter
 
-__all__ = ["FlightTicketRepositorySchema"]
+__all__ = [
+    "FlightTicketRepository",
+    "FlightTicketSchema",
+    "SparkIcebergWriter",
+]

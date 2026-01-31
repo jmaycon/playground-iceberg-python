@@ -1,7 +1,7 @@
 from faker import Faker
 from app.domain.flight_ticket import FlightTicket
 from app.domain.flight_ticket_sample import FlightTicketSample
-from app.infrastructure.flight_ticket_repository import (
+from app.application.flight_tickets.flight_ticket_repository import (
     FlightTicketRepository,
 )
 
