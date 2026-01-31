@@ -11,7 +11,9 @@ from playground_iceberg_python.config.iceberg_properties import IcebergPropertie
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
-from playground_iceberg_python.infrastructure.spark_session_factory import SparkSessionFactory
+from playground_iceberg_python.infrastructure.iceberg.engine.spark_session_factory import (
+    SparkSessionFactory,
+)
 
 
 class ApplicationConfig:

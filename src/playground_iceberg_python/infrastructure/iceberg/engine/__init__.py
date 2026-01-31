@@ -1,5 +1,5 @@
-from playground_iceberg_python.infrastructure.iceberg.engine.iceberg_engine import (
-    IcebergEngine,
+from playground_iceberg_python.infrastructure.iceberg.engine.spark_session_factory import (
+    SparkSessionFactory,
 )
 
-__all__ = ["IcebergEngine"]
+__all__ = ["SparkSessionFactory"]

@@ -1,23 +1,30 @@
 from pathlib import Path
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pyspark.sql import SparkSession
 
 from playground_iceberg_python.config.iceberg_properties import IcebergProperties
 
 
-class SparkSessionFactory:
-    def __init__(self, properties: IcebergProperties, jars_dir: Path):
-        self.properties = properties
-        self.jars_dir = jars_dir
+class SparkSessionFactory(BaseModel):
+    model_config = ConfigDict(frozen=True)
 
-    def build(self) -> SparkSession:
-        catalog = self.properties.catalog_name
-        jar_paths = [str(path.resolve()) for path in self.jars_dir.glob("*.jar")]
+    properties: IcebergProperties
+    jars_dir: Path
+    jar_paths: tuple[str, ...] = Field(default_factory=tuple)
+
+    @model_validator(mode="after")
+    def _post_construct(self) -> "SparkSessionFactory":
+        jar_paths = tuple(str(path.resolve()) for path in self.jars_dir.glob("*.jar"))
         if not jar_paths:
             message = f"No Spark/Iceberg jars found in {self.jars_dir}"
             raise FileNotFoundError(message)
-        spark_jars = ",".join(jar_paths)
-        classpath = ":".join(jar_paths)
+        return self.model_copy(update={"jar_paths": jar_paths})
+
+    def build(self) -> SparkSession:
+        catalog = self.properties.catalog_name
+        spark_jars = ",".join(self.jar_paths)
+        classpath = ":".join(self.jar_paths)
         jdbc_uri = self.properties.spark_jdbc_uri or self.properties.jdbc_uri
         builder = (
             SparkSession.builder.appName("playground-iceberg-python")

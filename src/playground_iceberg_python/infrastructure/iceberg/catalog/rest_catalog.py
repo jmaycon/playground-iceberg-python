@@ -1,8 +1,8 @@
+from pydantic import BaseModel, ConfigDict
+
 from playground_iceberg_python.infrastructure.iceberg.catalog.catalog_properties import (
     CatalogProperties,
 )
-from pydantic import BaseModel, ConfigDict
-
 
 class RestCatalog(BaseModel):
     model_config = ConfigDict(frozen=True)

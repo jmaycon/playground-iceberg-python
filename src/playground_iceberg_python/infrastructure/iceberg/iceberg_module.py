@@ -1,11 +1,13 @@
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, model_validator
+
 from playground_iceberg_python.config.iceberg_properties import IcebergProperties
 from playground_iceberg_python.infrastructure.iceberg.catalog.rest_catalog import (
     RestCatalog,
 )
-from pydantic import BaseModel, ConfigDict, model_validator
-
-from playground_iceberg_python.infrastructure.iceberg.engine.iceberg_engine import (
-    IcebergEngine,
+from playground_iceberg_python.infrastructure.iceberg.engine.spark_session_factory import (
+    SparkSessionFactory,
 )
 
 
@@ -13,17 +15,19 @@ class IcebergModule(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     properties: IcebergProperties
-    engine: IcebergEngine
+    jars_dir: Path
+    engine: SparkSessionFactory
     catalog: RestCatalog
 
-    def __init__(self, properties: IcebergProperties) -> None:
+    def __init__(self, properties: IcebergProperties, jars_dir: Path) -> None:
         catalog_properties = properties.catalog_properties
         if catalog_properties is None:
             raise ValueError("Iceberg catalog properties must be configured.")
 
         super().__init__(
             properties=properties,
-            engine=IcebergEngine(name="spark"),
+            jars_dir=jars_dir,
+            engine=SparkSessionFactory(properties=properties, jars_dir=jars_dir),
             catalog=RestCatalog(catalog_properties),
         )
 
