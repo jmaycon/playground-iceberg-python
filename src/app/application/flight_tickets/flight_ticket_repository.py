@@ -1,7 +1,8 @@
 from pyspark.sql import SparkSession
+
 from pyspark.sql import SparkSession
 
-from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
+from app.infrastructure.iceberg.table_identifier import TableIdentifier
 from app.domain.flight_ticket import FlightTicket
 from app.application.flight_tickets.flight_ticket_schema import (
     FlightTicketSchema,
@@ -10,18 +11,24 @@ from app.application.flight_tickets.spark_iceberg_writer import SparkIcebergWrit
 
 
 class FlightTicketRepository:
+    spark: SparkSession
+    table_identifier: TableIdentifier
+    schema: FlightTicketSchema
+    writer: SparkIcebergWriter
+
     def __init__(
         self,
         spark: SparkSession,
-        properties: IcebergSettings,
+        table_identifier: TableIdentifier,
         schema: FlightTicketSchema,
     ):
         self.spark = spark
-        self.properties = properties
+        self.table_identifier = table_identifier
         self.schema = schema
-        self.identifier = self.properties.full_table_name
         self.writer = SparkIcebergWriter(
-            spark=self.spark, properties=self.properties, schema=self.schema
+            spark=self.spark,
+            table_identifier=table_identifier,
+            ticket_schema=self.schema,
         )
         self._ensure_table_exists()
 
@@ -39,17 +46,22 @@ class FlightTicketRepository:
 
     def _ensure_table_exists(self) -> None:
         namespace_identifier = (
-            f"{self.properties.catalog.name}.{self.properties.namespace.value}"
+            f"{self.table_identifier.catalog_name}."
+            f"{self.table_identifier.namespace.value}"
         )
         self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
-        ddl = self.schema.iceberg_create_sql(
-            self.identifier, self.properties.format_version
-        )
+        ddl = self.schema.iceberg_create_sql(self._full_table_name())
         self.spark.sql(ddl)
         self.spark.sql(
-            f"ALTER TABLE {self.identifier} SET TBLPROPERTIES ("
+            f"ALTER TABLE {self._full_table_name()} SET TBLPROPERTIES ("
             f"'write.update.mode'='merge-on-read', "
             f"'write.delete.mode'='merge-on-read', "
             f"'write.merge.mode'='merge-on-read'"
             f")"
         )
+
+    def _full_table_name(self) -> str:
+        full_table_name = self.table_identifier.full_table_name
+        if full_table_name is None:
+            raise ValueError("Iceberg full_table_name must be configured.")
+        return full_table_name

@@ -79,7 +79,7 @@ class FlightTicketSchema:
             ]
         )
 
-    def iceberg_create_sql(self, identifier: str, format_version: int) -> str:
+    def iceberg_create_sql(self, identifier: str) -> str:
         return f"""
         CREATE TABLE IF NOT EXISTS {identifier} (
           ticket_uuid BINARY,
@@ -104,7 +104,6 @@ class FlightTicketSchema:
         USING iceberg
         PARTITIONED BY (bucket(32, ticket_id))
         TBLPROPERTIES (
-          'format-version'='{format_version}',
           'write.update.mode'='merge-on-read',
           'write.delete.mode'='merge-on-read',
           'write.merge.mode'='merge-on-read'

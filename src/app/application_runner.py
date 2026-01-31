@@ -16,7 +16,9 @@ class ApplicationRunner:
         sample_rows = service.fetch_tickets(limit=5)
 
         print(f"Iceberg catalog '{self.app_config.settings.catalog.name}' ready.")
-        print(f"Table ready: {self.app_config.settings.full_table_name}")
+        table_identifier = self.app_config.settings.catalog.table_identifier
+        full_table_name = table_identifier.full_table_name if table_identifier else None
+        print(f"Table ready: {full_table_name}")
         print(
             "Inserted one sample ticket, applied an upsert, then bulk-loaded random tickets."
         )

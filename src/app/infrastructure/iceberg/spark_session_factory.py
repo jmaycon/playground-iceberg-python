@@ -1,6 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict
 from pyspark.sql import SparkSession
 
 from app.infrastructure.iceberg.catalog_properties import CatalogProperties

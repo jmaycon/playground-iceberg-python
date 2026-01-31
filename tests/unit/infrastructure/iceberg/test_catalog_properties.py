@@ -12,6 +12,8 @@ class TestCatalogProperties(unittest.TestCase):
         properties = CatalogProperties.model_validate(
             {
                 "name": "airline_catalog",
+                "namespace": "playground",
+                "table": "flight_tickets",
             }
         )
 
@@ -20,9 +22,11 @@ class TestCatalogProperties(unittest.TestCase):
     def test_rejects_empty_strings(self) -> None:
         base = {
             "name": "airline_catalog",
+            "namespace": "playground",
+            "table": "flight_tickets",
         }
 
-        for field in ("name",):
+        for field in ("name", "namespace", "table"):
             with self.subTest(field=field):
                 invalid = {**base, field: ""}
                 with self.assertRaises(ValidationError):

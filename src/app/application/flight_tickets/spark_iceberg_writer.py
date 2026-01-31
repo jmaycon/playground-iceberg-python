@@ -1,25 +1,24 @@
-from dataclasses import dataclass
 from typing import Any, Iterable
 import json
 import uuid
+from typing import Any, Iterable
 
+from pydantic import BaseModel, ConfigDict
 from pyspark.sql import DataFrame, SparkSession
 
-from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
+from app.infrastructure.iceberg.table_identifier import TableIdentifier
 from app.domain.flight_ticket import FlightTicket
 from app.application.flight_tickets.flight_ticket_schema import (
     FlightTicketSchema,
 )
 
 
-@dataclass
-class SparkIcebergWriter:
-    spark: SparkSession
-    properties: IcebergSettings
-    schema: FlightTicketSchema
+class SparkIcebergWriter(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)
 
-    def __post_init__(self) -> None:
-        self.identifier = self.properties.full_table_name
+    spark: SparkSession
+    table_identifier: TableIdentifier
+    ticket_schema: FlightTicketSchema
 
     def insert(self, ticket: FlightTicket) -> None:
         self.insert_many([ticket])
@@ -32,7 +31,9 @@ class SparkIcebergWriter:
         staged = self._dataframe_for(list(tickets))
         staged = staged.dropDuplicates(["ticket_id"])  # Deduplicate within the batch
 
-        self.spark.sql(f"SHOW TBLPROPERTIES {self.identifier}").show(truncate=False)
+        self.spark.sql(f"SHOW TBLPROPERTIES {self._full_table_name()}").show(
+            truncate=False
+        )
 
         view = f"staged_tickets_{uuid.uuid4().hex}"
         staged.createOrReplaceTempView(view)
@@ -40,7 +41,7 @@ class SparkIcebergWriter:
         try:
             self.spark.sql(
                 f"""
-                MERGE INTO {self.identifier} AS target
+                MERGE INTO {self._full_table_name()} AS target
                 USING {view} AS source
                 ON target.ticket_id = source.ticket_id
 
@@ -78,13 +79,15 @@ class SparkIcebergWriter:
             self.spark.catalog.dropTempView(view)
 
     def fetch(self, limit: int) -> list[dict[str, Any]]:
-        json_rows = self.spark.table(self.identifier).limit(limit).toJSON().collect()
+        json_rows = (
+            self.spark.table(self._full_table_name()).limit(limit).toJSON().collect()
+        )
         return [json.loads(row) for row in json_rows]
 
     def _dataframe_for(self, tickets: list[FlightTicket]) -> DataFrame:
         payload = [self._to_row(ticket) for ticket in tickets]
         dataframe = self.spark.createDataFrame(
-            payload, schema=self.schema.spark_schema()
+            payload, schema=self.ticket_schema.spark_schema()
         )
         return dataframe
 
@@ -113,3 +116,9 @@ class SparkIcebergWriter:
             "meal_preference": ticket.meal_preference,
         }
         return row
+
+    def _full_table_name(self) -> str:
+        full_table_name = self.table_identifier.full_table_name
+        if full_table_name is None:
+            raise ValueError("Iceberg full_table_name must be configured.")
+        return full_table_name

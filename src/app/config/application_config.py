@@ -1,4 +1,5 @@
 import os
+import os
 from typing import Any
 
 from app.application.flight_ticket_service import (
@@ -7,9 +8,11 @@ from app.application.flight_ticket_service import (
 from app.config.dynaconf_settings_loader import (
     DynaconfSettingsLoader,
 )
-from app.infrastructure.iceberg.catalog_namespace import CatalogNamespace
-from app.infrastructure.iceberg.catalog_table_name import CatalogTableName
-from app.infrastructure.iceberg.iceberg_settings import IcebergSettings
+from app.infrastructure.iceberg.iceberg_module import IcebergModule
+from app.infrastructure.iceberg.table_identifier import (
+    CatalogNamespace,
+    CatalogTableName,
+)
 from app.application.flight_tickets.flight_ticket_repository import (
     FlightTicketRepository,
 )
@@ -29,8 +32,8 @@ from app.infrastructure.iceberg.spark_session_factory import (
 
 class ApplicationConfig:
     def __init__(self):
-        self.settings = self.iceberg_settings()
         self.aws_credentials = self.build_aws_credentials()
+        self.settings = self.iceberg_settings()
         self._spark = None
 
     def flight_ticket_schema(self) -> FlightTicketSchema:
@@ -50,9 +53,12 @@ class ApplicationConfig:
         return self._spark
 
     def flight_ticket_repository(self) -> FlightTicketRepository:
+        table_identifier = self.settings.catalog.table_identifier
+        if table_identifier is None:
+            raise ValueError("Iceberg table_identifier must be configured.")
         return FlightTicketRepository(
             spark=self.spark_session(),
-            properties=self.settings,
+            table_identifier=table_identifier,
             schema=self.flight_ticket_schema(),
         )
 
@@ -66,7 +72,7 @@ class ApplicationConfig:
         properties = dynaconf.as_dict()
         return properties
 
-    def iceberg_settings(self) -> IcebergSettings:
+    def iceberg_settings(self) -> IcebergModule:
         dynaconf = DynaconfSettingsLoader.load()
         data = dynaconf.as_dict()
         flight_tickets = self._get_section(
@@ -80,21 +86,18 @@ class ApplicationConfig:
         catalog_settings = self._get_value(iceberg_settings, "catalog")
         engine_settings = self._get_value(iceberg_settings, "enginee")
         spark_settings = self._get_value(engine_settings, "spark")
-        return IcebergSettings.model_validate(
+        return IcebergModule.model_validate(
             {
                 "catalog": CatalogProperties.model_validate(
                     {
                         "name": self._get_value(catalog_settings, "name"),
+                        "namespace": CatalogNamespace(
+                            value=self._get_value(catalog_settings, "namespace")
+                        ),
+                        "table": CatalogTableName(
+                            value=self._get_value(catalog_settings, "table")
+                        ),
                     }
-                ),
-                "namespace": CatalogNamespace(
-                    value=self._get_value(catalog_settings, "namespace")
-                ),
-                "table": CatalogTableName(
-                    value=self._get_value(catalog_settings, "table")
-                ),
-                "format_version": int(
-                    self._get_value(catalog_settings, "format_version")
                 ),
                 "spark": SparkProperties.model_validate(
                     {
@@ -102,6 +105,7 @@ class ApplicationConfig:
                         "config": self._get_value(spark_settings, "config"),
                     }
                 ),
+                "aws_credentials": self.aws_credentials,
             }
         )
 

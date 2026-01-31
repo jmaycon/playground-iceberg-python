@@ -4,7 +4,6 @@ flight-tickets:
       name: airline_catalog
       namespace: playground
       table: flight_tickets
-      format_version: 2
     enginee:
       spark:
         app_name: playground-iceberg-python
@@ -43,4 +42,3 @@ aws:
   region: ${AWS_REGION:-eu-central-1}
   access_key: ${AWS_ACCESS_KEY_ID:-admin}
   secret_key: ${AWS_SECRET_ACCESS_KEY:-admin123}
-

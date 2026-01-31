@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from pydantic import BaseModel, ConfigDict, model_validator
+
 from app.infrastructure.aws.aws_credentials import AwsCredentials
 from app.infrastructure.iceberg.catalog_properties import CatalogProperties
 from app.infrastructure.iceberg.spark_properties import SparkProperties
@@ -21,4 +23,8 @@ class IcebergModule(BaseModel):
             spark=self.spark,
             catalog=self.catalog,
         )
-        return self.model_copy(update={"engine": engine})
+        return self.model_copy(
+            update={
+                "engine": engine,
+            }
+        )
