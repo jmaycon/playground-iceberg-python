@@ -1,7 +1,5 @@
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from pydantic import BaseModel, ConfigDict, model_validator
-
 from app.infrastructure.aws.aws_credentials import AwsCredentials
 from app.infrastructure.iceberg.catalog_properties import CatalogProperties
 from app.infrastructure.iceberg.spark_properties import SparkProperties
@@ -14,7 +12,6 @@ class IcebergModule(BaseModel):
 
     catalog: Private[CatalogProperties]
     spark: Private[SparkProperties]
-    aws_credentials: Private[AwsCredentials]
     engine: SparkSessionFactory | None = None
 
     @model_validator(mode="after")
