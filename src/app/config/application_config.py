@@ -1,7 +1,7 @@
 import os
 import os
 
-from app.application.flight_ticket_service import (
+from app.application.flight_tickets.flight_ticket_service import (
     FlightTicketService,
 )
 from app.config.dynaconf_settings_loader import (
@@ -44,7 +44,7 @@ class ApplicationConfig:
         return FlightTicketSchema()
 
     def spark_session(self):
-        if self._spark is None:  
+        if self._spark is None:
             self._spark = SparkSessionFactory(
                 spark=self.settings.spark,
                 catalog=self.settings.catalog,
@@ -77,7 +77,9 @@ class ApplicationConfig:
                 "catalog": CatalogProperties.model_validate(
                     {
                         "name": catalog_settings["NAME"],
-                        "namespace": CatalogNamespace(value=catalog_settings["NAMESPACE"]),
+                        "namespace": CatalogNamespace(
+                            value=catalog_settings["NAMESPACE"]
+                        ),
                         "table": CatalogTableName(value=catalog_settings["TABLE"]),
                     }
                 ),
@@ -86,7 +88,7 @@ class ApplicationConfig:
                         "app_name": spark_settings["APP_NAME"],
                         "config": spark_settings["CONFIG"],
                     }
-                )
+                ),
             }
         )
 
