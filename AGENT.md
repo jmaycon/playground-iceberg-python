@@ -82,6 +82,9 @@ ProjectName/
 - For Pydantic `BaseModel` types, avoid custom `__init__`; use `@model_validator(mode="after")` for derived fields and cross-field validation, and reuse constraints from `app.infrastructure.utils.model_validator` where applicable.
 - For Pydantic `BaseModel` values that should not be serialized, use `Private[...]` from `app.infrastructure.utils.type_visibility` to keep the original type and mark it excluded.
 - `@model_validator(mode="after")` methods should be named `_post_construct` for consistency.
+- Behavior classes (factories, repositories, services, listeners, use cases) should be regular Python classes.
+- Data classes (properties, models, entities, DTOs, value objects) should be Pydantic `BaseModel` types.
+- Avoid `@dataclass` for schemas; use regular classes or Pydantic models instead.
 - When binding config objects, pass properties explicitly rather than splatting dicts (e.g., avoid `**settings`; set each field by name).
 - Pre-compute derived config structures (like catalog parameters) during construction instead of building them on-demand and store them immutably.
 - Prefer value objects over tuples for identifiers (wrap in a class with `to_tuple()` instead of returning raw tuples to callers).

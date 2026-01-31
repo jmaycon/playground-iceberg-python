@@ -79,7 +79,7 @@ class FlightTicketSchema:
             ]
         )
 
-    def iceberg_create_sql(self, identifier: str) -> str:
+    def create_iceberg_table_sql(self, identifier: str) -> str:
         return f"""
         CREATE TABLE IF NOT EXISTS {identifier} (
           ticket_uuid BINARY,

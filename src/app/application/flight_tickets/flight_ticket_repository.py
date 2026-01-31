@@ -50,15 +50,8 @@ class FlightTicketRepository:
             f"{self.table_identifier.namespace.value}"
         )
         self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
-        ddl = self.schema.iceberg_create_sql(self._full_table_name())
+        ddl = self.schema.create_iceberg_table_sql(self._full_table_name())
         self.spark.sql(ddl)
-        self.spark.sql(
-            f"ALTER TABLE {self._full_table_name()} SET TBLPROPERTIES ("
-            f"'write.update.mode'='merge-on-read', "
-            f"'write.delete.mode'='merge-on-read', "
-            f"'write.merge.mode'='merge-on-read'"
-            f")"
-        )
 
     def _full_table_name(self) -> str:
         full_table_name = self.table_identifier.full_table_name
