@@ -25,20 +25,10 @@ services:
       - minio
 
 
-  postgres:
-    image: postgres:16
-    container_name: iceberg-pg
-    environment:
-      POSTGRES_USER: my-postgres-user
-      POSTGRES_PASSWORD: 87654321 
-      POSTGRES_DB: iceberg_catalog
-    ports:
-      - "5432:5432"
-
   trino:
     image: trinodb/trino:latest
     container_name: trino
-    depends_on: [minio-init, postgres]
+    depends_on: [minio-init]
     ports:
       - "8080:8080"
     volumes:

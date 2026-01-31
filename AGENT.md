@@ -65,9 +65,7 @@ ProjectName/
 ## Notes
 - Keep application settings in `resources/application.(yaml|yml|properties)` and load via Dynaconf for Spring Boot-like ergonomics.
 - Place shared schemas under `resources/schemas` (e.g., Avro, JSON).
-- Prefer `python -m project_name` for entrypoints to mirror Java-style main classes.
 - Naming should stay readable (Coleman–Liau friendly): explicit, concise, avoid abbreviations like `kwargs`.
-- Schema/data models keep all composing types in a single module; services/repositories/adapters stay one class per module.
 - If a comment feels necessary just to explain a name, improve the name instead.
 - Avoid `from __future__ import annotations` unless explicitly required; rely on standard typing behavior for clarity.
 - Apply YAGNI: do not add defensive helpers or checks unless they are used (e.g., avoid unused resource guards).
@@ -81,17 +79,15 @@ ProjectName/
 - Each infrastructure module should define a `*Module` factory class and initialize all dependencies in its constructor to fail fast.
 - Any configuration that varies by environment (local/dev/prod) must live in `resources/application.*`; only constants may be hardcoded in code.
 - Use only required annotations/decorators and model config options; avoid unnecessary `@classmethod`/`@staticmethod`/`extra=...` unless the design truly needs them.
+- For Pydantic `BaseModel` types, avoid custom `__init__`; use `@model_validator(mode="after")` for derived fields and cross-field validation, and reuse constraints from `app.infrastructure.utils.model_validator` where applicable.
+- For Pydantic `BaseModel` values that should not be serialized, use `Private[...]` from `app.infrastructure.utils.type_visibility` to keep the original type and mark it excluded.
 - `@model_validator(mode="after")` methods should be named `_post_construct` for consistency.
-- Do not hardcode configuration defaults in Python classes; rely on Dynaconf-loaded values from `resources/application.*`.
-- Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys or `dict.get` fallbacks).
 - When binding config objects, pass properties explicitly rather than splatting dicts (e.g., avoid `**settings`; set each field by name).
 - Pre-compute derived config structures (like catalog parameters) during construction instead of building them on-demand and store them immutably.
 - Prefer value objects over tuples for identifiers (wrap in a class with `to_tuple()` instead of returning raw tuples to callers).
-- Prefer immutable value objects where possible (e.g., `@dataclass(frozen=True)`), and freeze `BaseModel` configs when practical.
 - BaseModel classes should be frozen/immutable when possible (e.g., `model_config = ConfigDict(frozen=True)`).
 - Avoid using `object.__setattr__` or `PrivateAttr` tricks to mutate frozen models; prefer validator-driven `model_copy(update=...)` or plain fields.
 - Do not set `model_config = ConfigDict(arbitrary_types_allowed=True)`; prefer supported/validated types or plain classes instead of opting out.
 - Avoid multiple return values; if more than one value is needed, wrap them in a dedicated data type/value object. Keep control flow single-exit where practical—avoid multiple `return` statements within a function/method.
-- Annotate all methods/functions with explicit types (except `self`); never use `object` as a placeholder type.
 - Use Conventional Commits for git history (e.g., `feat: ...`, `fix: ...`, `chore: ...`).
 - Open new work on a dedicated branch; only rebase/merge when explicitly requested.

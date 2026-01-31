@@ -4,13 +4,14 @@ Playground that wires PySpark + Iceberg to the MinIO + Postgres catalog from `do
 - Start the backing services: `docker compose up -d` (resets Postgres + MinIO to match `application.yml` credentials).
 - Pull Iceberg Spark runtime jars: `mvn -f spark-deps/pom.xml dependency:copy-dependencies -DoutputDirectory=../resources/jars`
 - Install deps with uv (Python 3.12+): `UV_CACHE_DIR=.uv-cache uv sync`
-- Execute via module entrypoint: `PYTHONPATH=src uv run python -m playground_iceberg_python`
+- Execute via module entrypoint: `PYTHONPATH=src uv run python -m app`
 
 ## Configuration
 - Settings live in `resources/application.yml` under `flight-tickets.iceberg`, `aws`, and `trino` keys and are loaded via Dynaconf (https://github.com/dynaconf/dynaconf). Spark settings are explicit (including `java_dependencies`), and values are bound explicitly (no `**kwargs`/fallbacks) inside `ApplicationConfig`.
 - Avro schema sits under `resources/schemas/avro/FlightTicket.schema.avsc`.
 - Sample payloads come from `FlightTicketSample` (deterministic `sample()` or Faker-backed `random_sample()`).
 - Validators using `@model_validator(mode="after")` follow the `_post_construct` naming convention.
+- Pydantic `BaseModel` parameters should use constraints from `src/app/infrastructure/utils/model_validator.py` (use `NonEmptyStr` or `model_validator.NonEmptyStr`).
 
 ## What It Does
 - Connects to the JDBC catalog at `postgresql://localhost:5432/iceberg_catalog` and warehouse `s3://analytics-warehouse` (MinIO at `http://localhost:9000`).

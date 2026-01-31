@@ -5,15 +5,14 @@ flight-tickets:
       namespace: playground
       table: flight_tickets
       format_version: 2
-      uri: jdbc:postgresql://localhost:5432/iceberg_catalog
       warehouse: s3://analytics-warehouse
       properties:
-        catalog-impl: org.apache.iceberg.jdbc.JdbcCatalog
+        catalog-impl: org.apache.iceberg.aws.glue.GlueCatalog
         io-impl: org.apache.iceberg.aws.s3.S3FileIO
+        glue.catalog-id: 000000000000
+        glue.region: us-central-1
         s3.endpoint: http://localhost:9000
         s3.path-style-access: true
-        jdbc.user: my-postgres-user
-        jdbc.password: 87654321
     enginee:
       spark:
         app_name: playground-iceberg-python
@@ -21,6 +20,9 @@ flight-tickets:
         ui_enabled: false
         show_console_progress: false
         java_dependencies: resources/jars
+        commit_retry_num_retries: 10
+        commit_retry_min_wait_ms: 200
+        commit_retry_max_wait_ms: 5000
 aws:
   region: us-east-1
   access_key: admin
