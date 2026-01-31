@@ -3,7 +3,6 @@ import json
 import uuid
 from typing import Any, Iterable
 
-from pydantic import BaseModel, ConfigDict
 from pyspark.sql import DataFrame, SparkSession
 
 from app.infrastructure.iceberg.table_identifier import TableIdentifier
@@ -13,18 +12,28 @@ from app.application.flight_tickets.flight_ticket_schema import (
 )
 
 
-class SparkIcebergWriter(BaseModel):
-    model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)
-
-    spark: SparkSession
-    table_identifier: TableIdentifier
-    ticket_schema: FlightTicketSchema
+class SparkIcebergWriter:
+    def __init__(
+        self,
+        spark: SparkSession,
+        table_identifier: TableIdentifier,
+        ticket_schema: FlightTicketSchema,
+    ) -> None:
+        self.spark = spark
+        self.table_identifier = table_identifier
+        self.ticket_schema = ticket_schema
+        namespace_identifier = (
+            f"{self.table_identifier.catalog_name}."
+            f"{self.table_identifier.namespace.value}"
+        )
+        self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
+        ddl = self.schema.create_iceberg_table_sql(self.table_identifier.full_table_name())
+        self.spark.sql(ddl)
 
     def insert(self, ticket: FlightTicket) -> None:
         self.insert_many([ticket])
 
     def insert_many(self, tickets: Iterable[FlightTicket]) -> None:
-        dataframe = self._dataframe_for(list(tickets))
         self.upsert_merge_on_read(list(tickets))
 
     def upsert_merge_on_read(self, tickets: Iterable[FlightTicket]) -> None:

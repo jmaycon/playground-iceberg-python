@@ -30,7 +30,6 @@ class FlightTicketRepository:
             table_identifier=table_identifier,
             ticket_schema=self.schema,
         )
-        self._ensure_table_exists()
 
     def insert(self, ticket: FlightTicket) -> None:
         self.writer.insert(ticket)
@@ -44,17 +43,5 @@ class FlightTicketRepository:
     def fetch(self, limit: int) -> list[dict]:
         return self.writer.fetch(limit)
 
-    def _ensure_table_exists(self) -> None:
-        namespace_identifier = (
-            f"{self.table_identifier.catalog_name}."
-            f"{self.table_identifier.namespace.value}"
-        )
-        self.spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {namespace_identifier}")
-        ddl = self.schema.create_iceberg_table_sql(self._full_table_name())
-        self.spark.sql(ddl)
 
-    def _full_table_name(self) -> str:
-        full_table_name = self.table_identifier.full_table_name
-        if full_table_name is None:
-            raise ValueError("Iceberg full_table_name must be configured.")
-        return full_table_name
+
