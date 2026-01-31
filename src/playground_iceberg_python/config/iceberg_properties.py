@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from playground_iceberg_python.config.s3_config import S3Config
-from playground_iceberg_python.infrastructure.iceberg.catalog.catalog_properties import (
+from playground_iceberg_python.infrastructure.iceberg.catalog_properties import (
     CatalogProperties,
 )
 

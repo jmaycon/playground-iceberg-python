@@ -3,13 +3,15 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pyspark.sql import SparkSession
 
-from playground_iceberg_python.config.iceberg_properties import IcebergProperties
+from playground_iceberg_python.infrastructure.iceberg.spark_properties import (
+    SparkProperties,
+)
 
 
 class SparkSessionFactory(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    properties: IcebergProperties
+    properties: SparkProperties
     jars_dir: Path
     jar_paths: tuple[str, ...] = Field(default_factory=tuple)
 

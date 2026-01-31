@@ -11,7 +11,10 @@ from playground_iceberg_python.config.iceberg_properties import IcebergPropertie
 from playground_iceberg_python.config.s3_config import S3Config
 from playground_iceberg_python.infrastructure.flight_ticket_repository import FlightTicketRepository
 from playground_iceberg_python.infrastructure.flight_ticket_schema import FlightTicketSchema
-from playground_iceberg_python.infrastructure.iceberg.engine.spark_session_factory import (
+from playground_iceberg_python.infrastructure.iceberg.spark_properties import (
+    SparkProperties,
+)
+from playground_iceberg_python.infrastructure.iceberg.spark_session_factory import (
     SparkSessionFactory,
 )
 
@@ -36,7 +39,11 @@ class ApplicationConfig:
             os.environ["AWS_DEFAULT_REGION"] = self.settings.s3.region
             os.environ["AWS_ACCESS_KEY_ID"] = self.settings.s3.access_key
             os.environ["AWS_SECRET_ACCESS_KEY"] = self.settings.s3.secret_key
-            self._spark = SparkSessionFactory(properties=self.settings, jars_dir=jars_dir).build()
+            spark_properties = SparkProperties.from_iceberg_properties(self.settings)
+            self._spark = SparkSessionFactory(
+                properties=spark_properties,
+                jars_dir=jars_dir,
+            ).build()
         return self._spark
 
     def flight_ticket_repository(self) -> FlightTicketRepository:
