@@ -1,12 +1,12 @@
-from dataclasses import dataclass
-
 from playground_iceberg_python.infrastructure.iceberg.catalog.catalog_properties import (
     CatalogProperties,
 )
+from pydantic import BaseModel, ConfigDict
 
 
-@dataclass(frozen=True)
-class RestCatalog:
+class RestCatalog(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
     properties: CatalogProperties
 
     def build_spark_catalog_configs(self) -> dict[str, str]:
