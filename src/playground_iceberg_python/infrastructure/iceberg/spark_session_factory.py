@@ -17,8 +17,9 @@ class SparkSessionFactory(BaseModel):
 
     def create_session(self) -> SparkSession:
         catalog = self.catalog.name
-        spark_jars = ",".join(self.spark.java_dependency_paths)
-        classpath = ":".join(self.spark.java_dependency_paths)
+        jar_paths = tuple(str(path.resolve()) for path in self.spark.java_dependencies.glob("*.jar"))
+        spark_jars = ",".join(jar_paths)
+        classpath = self.spark.java_dependencies_classpath
         builder = (
             SparkSession.builder.appName(self.spark.app_name)
             .config("spark.master", self.spark.master)

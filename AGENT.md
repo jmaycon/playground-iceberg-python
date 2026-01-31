@@ -80,6 +80,7 @@ ProjectName/
 - If a dependency can be initialized in a constructor, do it there (avoid lazy singletons unless required by design).
 - Each infrastructure module should define a `*Module` factory class and initialize all dependencies in its constructor to fail fast.
 - Any configuration that varies by environment (local/dev/prod) must live in `resources/application.*`; only constants may be hardcoded in code.
+- Use only required annotations/decorators and model config options; avoid unnecessary `@classmethod`/`@staticmethod`/`extra=...` unless the design truly needs them.
 - `@model_validator(mode="after")` methods should be named `_post_construct` for consistency.
 - Do not hardcode configuration defaults in Python classes; rely on Dynaconf-loaded values from `resources/application.*`.
 - Map Dynaconf settings explicitly into config objects (avoid implicit wildcard validation that drags extra keys or `dict.get` fallbacks).
